@@ -1224,6 +1224,80 @@
                 background: rgba(30, 41, 59, 0.8);
             }
         }
+
+        /* ===== Collapsible input section ===== */
+        .input-section {
+            transition: padding 0.35s ease, margin 0.35s ease;
+        }
+
+        .input-section .input-lock-wrap {
+            overflow: hidden;
+            transition:
+                max-height 0.4s ease,
+                opacity 0.3s ease,
+                margin 0.35s ease;
+            max-height: 400px;
+        }
+
+        .input-section.collapsed .input-lock-wrap {
+            max-height: 0;
+            opacity: 0;
+            margin: 0;
+            pointer-events: none;
+        }
+
+        .input-section.collapsed h2 {
+            margin-bottom: 10px;
+        }
+
+        /* কলাপ্স হলে শুধু শিরোনাম দেখাবে */
+        .input-section.collapsed h2 {
+            margin-bottom: 0;
+            font-size: 1.05rem;
+            opacity: 0.9;
+        }
+
+        /* বাটন রো সবসময় দেখা যাবে */
+        .input-section .btn-row {
+            transition: opacity 0.3s ease;
+        }
+
+        .input-section.collapsed h2::after {
+            content: "  🔒 Input has been locked";
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--muted);
+            margin-left: 8px;
+        }
+
+        body.theme-female .input-section.collapsed h2::after {
+            color: #f9a8d4;
+        }
+
+        /* কলাপ্স হলে textarea ও বাটন লুকাও */
+        .input-section.collapsed textarea,
+        /* .input-section.collapsed .btn-row, */
+        .input-section.collapsed .parse-status {
+            opacity: 0;
+            visibility: hidden;
+            height: 0;
+            min-height: 0;
+            margin: 0;
+            padding: 0;
+            border: none;
+            overflow: hidden;
+            pointer-events: none;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        /* খোলা অবস্থায় নরমাল ট্রানজিশন */
+        .input-section:not(.collapsed) textarea,
+        .input-section:not(.collapsed) .btn-row,
+        .input-section:not(.collapsed) .parse-status {
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.3s ease 0.1s;
+        }
     </style>
 </head>
 
@@ -1383,7 +1457,12 @@
 
         <div class="input-section">
             <h2>🛂 Paste The Questions In Markdown Format</h2>
-            <textarea id="mdInput" placeholder="Paste your questions here..."></textarea>
+
+            <div class="input-lock-wrap">
+                <textarea id="mdInput" placeholder="Paste your questions here..."></textarea>
+                <div class="parse-status" id="parseStatus"></div>
+            </div>
+
             <div class="btn-row">
                 <button class="btn-primary" onclick="parseAndGenerate()">🚀 Make Practice</button>
                 <button class="btn-load" onclick="openDemoModal()">🔃 Load Questions</button>
@@ -1391,7 +1470,6 @@
                 <button class="btn-clear" onclick="clearAll()">❌ Remove Questions</button>
                 <button class="btn-danger" onclick="clearCurrentProgress()">🗑 Remove Progress</button>
             </div>
-            <div class="parse-status" id="parseStatus"></div>
         </div>
 
         <div id="sessionInfoBar"
@@ -1453,11 +1531,6 @@
     </div>
 
     <script>
-        // ========== DEMO MODAL + JSONBIN ==========
-
-        const JSONBIN_BIN_ID = '6a89af14f5f4af5e29357c6d';   // ← এখানে আপনার Bin ID বসাবেন
-        const JSONBIN_API_KEY = '$2a$10$02CD02ltZ7nPORFB3j6kNeoBV7.YRfp7FYO0DvRTorf8h4TFlcpl6'; // ← যদি প্রাইভেট হয় (পাবলিক হলে লাগবে না)
-
         async function openDemoModal() {
             const statusEl = document.getElementById('modalStatus');
             const subjectSelect = document.getElementById('subjectSelect');
@@ -1523,56 +1596,6 @@
         function closeDemoModal() {
             document.getElementById('demoModal').style.display = 'none';
         }
-
-        // async function loadDemoQuestions() {
-        //     const subject = document.getElementById('subjectSelect').value;
-        //     const chapter = document.getElementById('chapterSelect').value;
-        //     const statusEl = document.getElementById('modalStatus');
-
-        //     if (!subject || !chapter) {
-        //         statusEl.textContent = 'সাবজেক্ট ও চ্যাপ্টার দুটোই সিলেক্ট করুন!';
-        //         statusEl.style.color = '#f87171';
-        //         return;
-        //     }
-
-        //     statusEl.textContent = 'লোড হচ্ছে...';
-        //     statusEl.style.color = '#94a3b8';
-
-        //     try {
-        //         // JSONBin থেকে ডেটা আনা
-        //         const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`, {
-        //             headers: {
-        //                 'X-Master-Key': JSONBIN_API_KEY   // পাবলিক বিন হলে এই হেডার বাদ দিতে পারেন
-        //             }
-        //         });
-
-        //         if (!res.ok) throw new Error('JSONBin থেকে ডেটা আনা যায়নি');
-
-        //         const json = await res.json();
-        //         const records = json.record;   // সাধারণত array থাকে
-
-        //         // subject + chapter মিলিয়ে খুঁজে বের করা
-        //         const matched = Array.isArray(records)
-        //             ? records.find(r => r.subject === subject && String(r.chapter) === String(chapter))
-        //             : null;
-
-        //         if (!matched || !matched.questions) {
-        //             statusEl.textContent = 'এই সাবজেক্ট ও চ্যাপ্টারের জন্য কোনো প্রশ্ন পাওয়া যায়নি!';
-        //             statusEl.style.color = '#f87171';
-        //             return;
-        //         }
-
-        //         // প্রশ্ন textarea-তে বসিয়ে parse করা
-        //         document.getElementById('mdInput').value = matched.questions;
-        //         closeDemoModal();
-        //         parseAndGenerate();   // আগের ফাংশন দিয়েই পার্স হবে
-
-        //     } catch (err) {
-        //         console.error(err);
-        //         statusEl.textContent = 'সমস্যা হয়েছে: ' + err.message;
-        //         statusEl.style.color = '#f87171';
-        //     }
-        // }
 
         const SUBJECT_LABELS = {
             physics1: 'Physics 1st',
@@ -2469,6 +2492,8 @@
             document.getElementById('tabBar').style.display = 'flex';
             document.getElementById('wrongTabCount').textContent = wrongAnswers.size;
             document.getElementById('reviewTabCount').textContent = reviewList.size;
+
+            collapseInputSection();
         }
 
         function typesetMath(container) {
@@ -2824,17 +2849,6 @@
                 return; // ফিডব্যাক দেখাবে না
             }
 
-
-            // প্রশ্ন যদি আগে থেকেই সঠিক হয়ে থাকে,
-            // তাহলে আর answer করা যাবে না
-            // if (
-            //     answered.has(q.qKey) &&
-            //     !wrongAnswers.has(q.qKey)
-            // ) {
-            //     return;
-            // }
-
-
             const options = document.querySelectorAll(
                 `.option[data-q="${qIndex}"]`
             );
@@ -3042,81 +3056,6 @@
 
         }
 
-        function loadSample() {
-            document.getElementById('mdInput').value = `১৪০। ঘনত্ব প্যারামিটার $\\Omega$-এর মান 1-এর অধিক হলে মহাবিশ্বের আকৃতি হবে– [ইসহাক স্যার]
-(a) উন্মুক্ত
-(b) সমতল
-(c) আবদ্ধ
-(d) কোনোটিই নয়
-**উত্তর:** (c) আবদ্ধ
-
-১৪১। ঘনত্ব প্যারামিটার $\\Omega$-এর মান R = 1 হলে মহাবিশ্বের আকৃতি হবে– [ইসহাক স্যার]
-(a) উন্মুক্ত
-(b) সমতল
-(c) আবদ্ধ
-(d) গোলাকার
-**উত্তর:** (b) সমতল
-
-১৪২। ঘনত্ব প্যারামিটার, $\\Omega < 1$ হলে, মহাবিশ্বের আকৃতি হবে– [ইসহাক স্যার]
-(a) উন্মুক্ত
-(b) সমতল
-(c) আবদ্ধ
-(d) কোনোটিই নয়
-**উত্তর:** (a) উন্মুক্ত
-
-১৪৩। একটি শ্বেত বামনের ভর সূর্যের ভরের কতগুণের বেশি হতে পারে না? [ইসহাক স্যার]
-(a) $1.1$
-(b) $1.2$
-(c) $1.3$
-(d) $1.4$
-**উত্তর:** (d) $1.4$
-
-১৪৪। কৃষ্ণ বিবরের নাম কৃষ্ণ বিবর হওয়ার কারণ কোনটি? [তপন স্যার]
-(a) এটি মহাশূন্যের অংশ যাতে কোনো পদার্থ নেই
-(b) এটা সম্পূর্ণই কার্বন দিয়ে তৈরি
-(c) এর মহাকর্ষ এত বেশি যে এটা থেকে মহাশূন্যে আলো বিকিরিত হতে পারে না
-(d) এটি এমন একটি নক্ষত্র যা কোনো দৃশ্যমান আলো বিকিরণ করে না
-**উত্তর:** (c) এর মহাকর্ষ এত বেশি যে এটা থেকে মহাশূন্যে আলো বিকিরিত হতে পারে না
-
-১৪৫। তারকার ভর কত এর বেশি হলে তারকাটি শ্বেতবামন এ পরিণত হবে না? [তপন স্যার]
-(a) $1.3\\text{ M}_\\odot$
-(b) $1.5\\text{ M}_\\odot$
-(c) $1.2\\text{ M}_\\odot$
-(d) $1.4\\text{ M}_\\odot$
-**উত্তর:** (d) $1.4\\text{ M}_\\odot$
-
-২৩। $200\\ \\Omega$ রোধের একটি বাল্বের ভেতর দিয়ে $0.5\\text{ A}$ তড়িৎ প্রবাহিত হলে এর দুই প্রান্তের বিভব পার্থক্য কত? [ইসহাক স্যার]
-(a) $200\\text{ V}$
-(b) $100\\text{ V}$
-(c) $50\\text{ V}$
-(d) $20\\text{ V}$
-**সমাধান:** $\\text{V} = \\text{IR} = 0.5 \\times 200 = 100\\text{V}$
-**উত্তর:** (b) $100\\text{ V}$
-
-২৪। একটি কোষের তড়িৎচালক শক্তি $1.8\\text{V}$। এর মেরুদ্বয়ের সাথে $12\\ \\Omega$ রোধ যুক্ত করলে প্রবাহ $0.12\\text{A}$ হয়। কোষের অভ্যন্তরীণ রোধ কত? [ইসহাক স্যার]
-(a) $3\\ \\Omega$
-(b) $4\\ \\Omega$
-(c) $6\\ \\Omega$
-(d) $2.4\\ \\Omega$
-**সমাধান:** $i = \\frac{\\text{E}}{r+\\text{R}} \\Rightarrow 0.12 = \\frac{1.8}{r+12} \\Rightarrow r+12 = 15 \\therefore r = 3\\ \\Omega$
-**উত্তর:** (a) $3\\ \\Omega$
-
-২২৭। পাত দূরত্ব $d$ এবং ধারকত্ব $\\text{C}$, এমন একটি সমান্তরাল পাত ধারকের পাত দুটির মধ্যস্থানে $d/2$ পুরুত্ববিশিষ্ট একটি ধাতব পাত স্থাপন করা হলো। নতুন ধারকত্ব কত হবে? [তপন স্যার]
-(a) $\\text{C}/d$
-(b) $\\text{C}/2$
-(c) $4\\text{C}d$
-(d) $2\\text{C}$
-**ব্যাখ্যা:** পাত দূরত্ব $d$ এবং ধারকত্ব $\\text{C}$ বিশিষ্ট একটি সমান্তরাল পাত ধারকের মধ্যস্থানে $d/2$ পুরুত্ববিশিষ্ট একটি ধাতব পাত স্থাপন করা হলে, ১ম ও ২য় পাতের মধ্যবর্তী দূরত্ব $= d/2$। ২য় ও ৩য় পাতের মধ্যবর্তী দূরত্ব $= \\text{শূন্য}$। তাহলে নতুন ধারকত্ব: $\\text{C}_1 = \\frac{\\varepsilon_0 A}{d/2} = 2\\text{C}$; $\\text{C}_2 = \\infty$। সুতরাং, $\\frac{1}{\\text{C}'} = \\frac{1}{2\\text{C}} + \\frac{1}{\\infty} \\Rightarrow \\text{C}' = 2\\text{C}$
-**উত্তর:** (d) $2\\text{C}$
-
-০১। কুলম্বের সূত্র কোন ক্ষেত্রে প্রযোজ্য?
-(a) বিন্দু চার্জ
-(b) ক্ষুদ্র চার্জ
-(c) যে কোন চার্জ
-(d) বৃহৎ চার্জ
-**উত্তর:** (a) বিন্দু চার্জ`;
-        }
-
         function clearAll() {
             // শুধু UI/সেশন ক্লিয়ার — কোনো সেটের সেভ করা প্রোগ্রেস মুছে না
             document.getElementById('mdInput').value = '';
@@ -3178,6 +3117,8 @@
             // mcq_prog_* কীগুলো ইচ্ছাকৃতভাবে রাখা হয়েছে — অন্যান্য চ্যাপ্টারের প্রোগ্রেস অক্ষুণ্ণ
 
             document.getElementById('tabBar').style.display = 'none';
+
+            expandInputSection();
         }
 
         /** বর্তমান লোড করা সেটের প্রোগ্রেস মুছে ফেলে */
@@ -3410,6 +3351,8 @@
                     // থিম রিস্টোর
                     const savedTheme = localStorage.getItem('mcq_theme') || 'normal';
                     setTheme(savedTheme);
+
+                    collapseInputSection();
                 }
             }
         });
@@ -3458,8 +3401,33 @@
         }
 
         // শুধু একবার চালাও (double start বন্ধ)
+        function collapseInputSection() {
+            const section = document.querySelector('.input-section');
+            if (!section) return;
+            section.classList.add('collapsed');
+
+            const h2 = section.querySelector('h2');
+            if (h2) {
+                h2.dataset.original = h2.dataset.original || h2.textContent;
+                h2.textContent = '✔️ Questions Loaded!';
+
+            }
+        }
+
+        function expandInputSection() {
+            const section = document.querySelector('.input-section');
+            if (!section) return;
+            section.classList.remove('collapsed');
+
+            const h2 = section.querySelector('h2');
+            if (h2 && h2.dataset.original) {
+                h2.textContent = h2.dataset.original;
+            }
+        }
+
+        // Typed.js শুরু করো
         window.addEventListener('load', function () {
-            setTimeout(startTypedEffect, 100);
+            setTimeout(startTypedEffect, 120);
         });
 
         // ========== Theme Switcher ==========
