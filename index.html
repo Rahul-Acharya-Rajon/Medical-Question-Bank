@@ -4,7 +4,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <title>Medical MCQ Solving - Rahul Acharya Rajon</title>
     <script>
         MathJax = {
@@ -39,6 +38,91 @@
             --shadow-hover: 0 16px 48px rgba(0, 0, 0, 0.5);
         }
 
+        /* Smooth theme transition for key surfaces */
+        header,
+        .input-section,
+        .question-card,
+        .score-item,
+        .empty-state,
+        .modal-box,
+        .option,
+        .tab-btn,
+        .review-btn,
+        .theme-btn,
+        button,
+        textarea,
+        .q-number {
+            transition:
+                background 0.4s ease,
+                background-color 0.4s ease,
+                border-color 0.35s ease,
+                box-shadow 0.35s ease,
+                color 0.35s ease,
+                transform 0.2s ease;
+        }
+
+        body.theme-switching {
+            opacity: 0.72;
+            transition: opacity 0.22s ease;
+        }
+
+        body {
+            transition: opacity 0.28s ease, background 0.45s ease, color 0.35s ease;
+        }
+
+        /* ===== Theme variants ===== */
+        body.theme-male {
+            --primary: #3b82f6;
+            --primary-2: #2563eb;
+            --primary-glow: rgba(59, 130, 246, 0.45);
+            --accent: #60a5fa;
+            --correct: #22c55e;
+            --correct-bg: rgba(6, 78, 59, 0.55);
+            --wrong: #ef4444;
+            --wrong-bg: rgba(127, 29, 29, 0.55);
+            --card: rgba(15, 23, 42, 0.65);
+            --card-hover: rgba(30, 41, 59, 0.8);
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --border: rgba(148, 163, 184, 0.18);
+            --glass-border: rgba(96, 165, 250, 0.18);
+        }
+
+        body.theme-female {
+            --primary: #ec4899;
+            --primary-2: #db2777;
+            --primary-glow: rgba(236, 72, 153, 0.45);
+            --accent: #f472b6;
+            --correct: #34d399;
+            --correct-bg: rgba(6, 78, 59, 0.5);
+            --wrong: #f87171;
+            --wrong-bg: rgba(127, 29, 29, 0.5);
+            --card: rgba(30, 10, 30, 0.55);
+            --card-hover: rgba(50, 20, 45, 0.7);
+            --text: #fdf2f8;
+            --muted: #f9a8d4;
+            --border: rgba(244, 114, 182, 0.2);
+            --glass-border: rgba(244, 114, 182, 0.22);
+        }
+
+        /* Male background */
+        body.theme-male {
+            background:
+                radial-gradient(ellipse 90% 60% at 10% -15%, rgba(37, 99, 235, 0.35), transparent 50%),
+                radial-gradient(ellipse 70% 50% at 95% 5%, rgba(30, 64, 175, 0.28), transparent 45%),
+                radial-gradient(ellipse 60% 40% at 50% 110%, rgba(14, 165, 233, 0.18), transparent 50%),
+                linear-gradient(165deg, #020617 0%, #0f172a 40%, #020617 100%);
+        }
+
+        /* Female (pinkish) background */
+        body.theme-female {
+            background:
+                radial-gradient(ellipse 90% 60% at 10% -15%, rgba(236, 72, 153, 0.32), transparent 50%),
+                radial-gradient(ellipse 70% 50% at 95% 5%, rgba(219, 39, 119, 0.25), transparent 45%),
+                radial-gradient(ellipse 60% 40% at 50% 110%, rgba(244, 114, 182, 0.18), transparent 50%),
+                linear-gradient(165deg, #1a0a14 0%, #2d1525 40%, #1a0a14 100%);
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -59,6 +143,9 @@
             min-height: 100vh;
             padding: 18px;
             -webkit-font-smoothing: antialiased;
+            transition:
+                background 0.45s ease,
+                color 0.35s ease;
         }
 
         .container {
@@ -107,6 +194,20 @@
             margin-bottom: 8px;
             letter-spacing: -0.03em;
             position: relative;
+        }
+
+        body.theme-male header h1 {
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 50%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        body.theme-female header h1 {
+            background: linear-gradient(135deg, #f9a8d4 0%, #ec4899 50%, #f472b6 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
 
         header p {
@@ -178,10 +279,10 @@
             box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
         }
 
-        .btn-primary:active {
+        /* .btn-primary:active {
             transform: scale(0.97);
             box-shadow: 0 3px 12px rgba(59, 130, 246, 0.35);
-        }
+        } */
 
         .btn-secondary {
             background: rgba(30, 41, 59, 0.7);
@@ -194,6 +295,119 @@
         .btn-secondary:active {
             background: rgba(51, 65, 85, 0.95);
             transform: scale(0.97);
+        }
+
+        /* ===== Dynamic themed buttons ===== */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+            color: white;
+            box-shadow: 0 6px 20px var(--primary-glow);
+            border: none;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.97);
+            box-shadow: 0 3px 12px var(--primary-glow);
+        }
+
+        /* Load Questions – soft teal / cyan tone */
+        .btn-load {
+            background: linear-gradient(135deg, #0d9488, #14b8a6);
+            color: white;
+            border: none;
+            box-shadow: 0 6px 18px rgba(13, 148, 136, 0.35);
+        }
+
+        body.theme-female .btn-load {
+            background: linear-gradient(135deg, #db2777, #f472b6);
+            box-shadow: 0 6px 18px rgba(219, 39, 119, 0.35);
+        }
+
+        body.theme-male .btn-load {
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            box-shadow: 0 6px 18px rgba(2, 132, 199, 0.35);
+        }
+
+        /* Make Exam – purple / violet */
+        .btn-exam {
+            background: linear-gradient(135deg, #7c3aed, #6366f1);
+            color: white;
+            border: none;
+            box-shadow: 0 6px 18px rgba(124, 58, 237, 0.4);
+        }
+
+        body.theme-female .btn-exam {
+            background: linear-gradient(135deg, #a21caf, #ec4899);
+            box-shadow: 0 6px 18px rgba(162, 28, 175, 0.4);
+        }
+
+        body.theme-male .btn-exam {
+            background: linear-gradient(135deg, #4f46e5, #3b82f6);
+            box-shadow: 0 6px 18px rgba(79, 70, 229, 0.4);
+        }
+
+        /* Remove Questions – muted slate */
+        .btn-clear {
+            background: linear-gradient(135deg, #475569, #64748b);
+            color: #f1f5f9;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            box-shadow: 0 4px 14px rgba(71, 85, 105, 0.3);
+        }
+
+        body.theme-female .btn-clear {
+            background: linear-gradient(135deg, #9d174d, #be185d);
+            border-color: rgba(244, 114, 182, 0.3);
+            box-shadow: 0 4px 14px rgba(157, 23, 77, 0.3);
+        }
+
+        body.theme-male .btn-clear {
+            background: linear-gradient(135deg, #1e3a5f, #334155);
+            border-color: rgba(96, 165, 250, 0.25);
+            box-shadow: 0 4px 14px rgba(30, 58, 95, 0.35);
+        }
+
+        /* Remove Progress – danger red */
+        .btn-danger {
+            background: linear-gradient(135deg, #b91c1c, #dc2626);
+            color: #fecaca;
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            box-shadow: 0 4px 14px rgba(185, 28, 28, 0.35);
+        }
+
+        body.theme-female .btn-danger {
+            background: linear-gradient(135deg, #9f1239, #e11d48);
+            border-color: rgba(251, 113, 133, 0.45);
+            box-shadow: 0 4px 14px rgba(159, 18, 57, 0.35);
+        }
+
+        body.theme-male .btn-danger {
+            background: linear-gradient(135deg, #991b1b, #ef4444);
+            border-color: rgba(248, 113, 113, 0.4);
+            box-shadow: 0 4px 14px rgba(153, 27, 27, 0.35);
+        }
+
+        /* Active / press feedback for all new buttons */
+        .btn-load:active,
+        .btn-exam:active,
+        .btn-clear:active,
+        .btn-danger:active {
+            transform: scale(0.97);
+        }
+
+        /* Desktop hover */
+        @media (hover: hover) and (pointer: fine) {
+            .btn-primary:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 28px var(--primary-glow);
+            }
+
+            .btn-load:hover,
+            .btn-exam:hover,
+            .btn-clear:hover,
+            .btn-danger:hover {
+                transform: translateY(-2px);
+                filter: brightness(1.08);
+            }
         }
 
         .score-bar {
@@ -338,11 +552,13 @@
         }
 
         .feedback.correct {
+            overflow: auto;
             background: var(--correct-bg);
             border-left: 4px solid var(--correct);
         }
 
         .feedback.wrong {
+            overflow: auto;
             background: var(--wrong-bg);
             border-left: 4px solid var(--wrong);
         }
@@ -445,10 +661,10 @@
         }
 
         .tab-btn.active {
-            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
             border-color: transparent;
             color: white;
-            box-shadow: 0 6px 18px rgba(59, 130, 246, 0.4);
+            box-shadow: 0 6px 18px var(--primary-glow);
         }
 
         .tab-btn:active:not(.active) {
@@ -853,18 +1069,18 @@
         }
 
         /* Exam button special color */
-        .btn-row button[style*="7c3aed"] {
+        /* .btn-row button[style*="7c3aed"] {
             background: linear-gradient(135deg, #7c3aed, #6366f1) !important;
             color: white !important;
             border: none !important;
-        }
+        } */
 
         /* Clear progress (danger) */
-        .btn-row button[style*="127,29,29"] {
+        /* .btn-row button[style*="127,29,29"] {
             background: rgba(127, 29, 29, 0.75) !important;
             border-color: rgba(248, 113, 113, 0.45) !important;
             color: #fecaca !important;
-        }
+        } */
 
         /* Mobile: 2 columns when possible */
         @media (max-width: 640px) {
@@ -895,14 +1111,33 @@
 
         /* Typed.js – smooth look */
         .typed-wrap {
-            min-height: 1.8em;
+            /* আগের min-height এর বদলে ফিক্সড হাইট + ফ্লেক্স */
+            height: 2.8em;
+            /* ২ লাইনের জন্য যথেষ্ট (ফিক্সড) */
+            min-height: 2.8em;
+            max-height: 2.8em;
+            /* বাড়তে দেবে না */
+
+            width: 100%;
+            max-width: 100%;
+
             margin-top: 10px;
             font-size: 1.08rem;
             color: #cbd5e1;
             font-weight: 500;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+
             position: relative;
             z-index: 2;
             letter-spacing: 0.01em;
+
+            overflow: hidden;
+            /* বাইরে যাওয়া টেক্সট কেটে দেবে (চাইলে visible রাখতে পারেন) */
+
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
         }
@@ -911,9 +1146,13 @@
         #typedText {
             color: #e2e8f0 !important;
             transition: opacity 0.15s ease;
+            display: inline-block;
+            /* লেআউট স্থিতিশীল রাখে */
+            max-width: 100%;
+            line-height: 1.4;
         }
 
-        /* মসৃণ ব্লিঙ্কিং কার্সর */
+        /* কার্সর যাতে হাইট নষ্ট না করে */
         .typed-cursor {
             color: #60a5fa !important;
             font-weight: 300 !important;
@@ -921,6 +1160,7 @@
             animation: typedBlink 0.85s step-end infinite !important;
             margin-left: 2px;
             vertical-align: baseline;
+            display: inline-block;
         }
 
         @keyframes typedBlink {
@@ -938,7 +1178,50 @@
         @media (max-width: 640px) {
             .typed-wrap {
                 font-size: 0.95rem;
-                min-height: 1.6em;
+                height: 2.6em;
+                min-height: 2.6em;
+                max-height: 2.6em;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .typed-wrap {
+                height: 3.2em;
+                /* খুব ছোট স্ক্রিনে ২ লাইন লাগতে পারে */
+                min-height: 3.2em;
+                max-height: 3.2em;
+                font-size: 0.9rem;
+            }
+        }
+
+        .theme-btn {
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: 1px solid var(--glass-border);
+            background: rgba(15, 23, 42, 0.6);
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(8px);
+        }
+
+        .theme-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 4px 14px var(--primary-glow);
+        }
+
+        .theme-btn:active {
+            transform: scale(0.96);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .theme-btn:hover:not(.active) {
+                border-color: var(--primary);
+                background: rgba(30, 41, 59, 0.8);
             }
         }
     </style>
@@ -1090,6 +1373,12 @@
             <div class="typed-wrap">
                 <span id="typedText"></span>
             </div>
+            <div class="theme-switcher"
+                style="margin-top:16px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <button class="theme-btn active" data-theme="normal" onclick="setTheme('normal')">🌓 Normal</button>
+                <button class="theme-btn" data-theme="male" onclick="setTheme('male')">👨 Male</button>
+                <button class="theme-btn" data-theme="female" onclick="setTheme('female')">👩 Female</button>
+            </div>
         </header>
 
         <div class="input-section">
@@ -1097,14 +1386,10 @@
             <textarea id="mdInput" placeholder="Paste your questions here..."></textarea>
             <div class="btn-row">
                 <button class="btn-primary" onclick="parseAndGenerate()">🚀 Make Practice</button>
-                <!-- <button class="btn-secondary" onclick="loadSample()">🔃 Load Demo Questions</button> -->
-                <button class="btn-secondary" onclick="openDemoModal()">🔃 Load Questions</button>
-                <button class="btn-secondary" onclick="openExamModal()" style="background:#7c3aed;">📝 Make
-                    Exam</button>
-                <button class="btn-secondary" onclick="clearAll()">❌ Remove Questions</button>
-                <button class="btn-secondary" onclick="clearCurrentProgress()"
-                    style="background:rgba(127,29,29,0.7); border-color:rgba(248,113,113,0.4);">🗑 Remove
-                    Progress</button>
+                <button class="btn-load" onclick="openDemoModal()">🔃 Load Questions</button>
+                <button class="btn-exam" onclick="openExamModal()">📝 Make Exam</button>
+                <button class="btn-clear" onclick="clearAll()">❌ Remove Questions</button>
+                <button class="btn-danger" onclick="clearCurrentProgress()">🗑 Remove Progress</button>
             </div>
             <div class="parse-status" id="parseStatus"></div>
         </div>
@@ -1163,7 +1448,7 @@
 
 
         <footer>
-            Medical MCQ Solving &copy; Rahul Acharya Rajon 2026 - All Rights Reserved
+            Medical MCQ Solving &copy; (2021 - 2026) Rahul Acharya Rajon • All Rights Reserved
         </footer>
     </div>
 
@@ -3121,6 +3406,10 @@
                     updateSessionInfo();
 
                     renderQuiz();
+
+                    // থিম রিস্টোর
+                    const savedTheme = localStorage.getItem('mcq_theme') || 'normal';
+                    setTheme(savedTheme);
                 }
             }
         });
@@ -3148,7 +3437,7 @@
                     'Solve Medical Questions of Previous Years',
                     'Physics • Chemistry • Biology • English • General Knowledge',
                     'Previous Year MCQ Practice',
-                    'Practice Mode & Exam Mode',
+                    'Practice Mode and Exam Mode',
                     'Smart Progress Tracking'
                 ],
                 typeSpeed: 30,          // একটু ধীর = মসৃণ
@@ -3163,13 +3452,47 @@
                 fadeOut: false,
                 shuffle: false,
                 // মসৃণ করার জন্য
-                contentType: 'html'
+                contentType: 'html',
+                autoInsertCss: false,   // নিজে CSS কন্ট্রোল করছি
             });
         }
 
         // শুধু একবার চালাও (double start বন্ধ)
         window.addEventListener('load', function () {
             setTimeout(startTypedEffect, 100);
+        });
+
+        // ========== Theme Switcher ==========
+        function setTheme(theme) {
+            // ফেড শুরু
+            document.body.classList.add('theme-switching');
+
+            setTimeout(() => {
+                document.body.classList.remove('theme-male', 'theme-female');
+
+                if (theme === 'male') {
+                    document.body.classList.add('theme-male');
+                } else if (theme === 'female') {
+                    document.body.classList.add('theme-female');
+                }
+
+                document.querySelectorAll('.theme-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.theme === theme);
+                });
+
+                localStorage.setItem('mcq_theme', theme);
+
+                // ফেড শেষ
+                requestAnimationFrame(() => {
+                    document.body.classList.remove('theme-switching');
+                });
+            }, 180); // ফেড-আউট সময় (ms)
+        }
+
+        // পেজ লোড হলে সেভ করা থিম অ্যাপ্লাই করো
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('mcq_theme') || 'normal';
+            setTheme(savedTheme);
         });
     </script>
 </body>
