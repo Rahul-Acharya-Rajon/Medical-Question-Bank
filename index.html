@@ -1178,7 +1178,50 @@
         @media (max-width: 640px) {
             .typed-wrap {
                 font-size: 0.95rem;
-                min-height: 1.6em;
+                height: 2.6em;
+                min-height: 2.6em;
+                max-height: 2.6em;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .typed-wrap {
+                height: 3.2em;
+                /* খুব ছোট স্ক্রিনে ২ লাইন লাগতে পারে */
+                min-height: 3.2em;
+                max-height: 3.2em;
+                font-size: 0.9rem;
+            }
+        }
+
+        .theme-btn {
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: 1px solid var(--glass-border);
+            background: rgba(15, 23, 42, 0.6);
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(8px);
+        }
+
+        .theme-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 4px 14px var(--primary-glow);
+        }
+
+        .theme-btn:active {
+            transform: scale(0.96);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .theme-btn:hover:not(.active) {
+                border-color: var(--primary);
+                background: rgba(30, 41, 59, 0.8);
             }
         }
     </style>
