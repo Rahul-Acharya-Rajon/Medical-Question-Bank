@@ -7,8 +7,22 @@
     <title>Medical MCQ Solving - Rahul Acharya Rajon</title>
     <script>
         MathJax = {
-            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
-            startup: { typeset: false }
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            chtml: {
+                scale: 1,
+                matchFontHeight: false,
+                displayAlign: 'left'
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            },
+            startup: {
+                typeset: false
+            }
         };
     </script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
@@ -127,8 +141,28 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: "Anek Bangla", "Noto Sans Bengali", system-ui, sans-serif !important;
+            font-family: "Anek Bangla", "Noto Sans Bengali", system-ui, sans-serif;
             -webkit-tap-highlight-color: transparent;
+        }
+
+        body,
+        button,
+        input,
+        textarea,
+        select,
+        .q-text,
+        .option,
+        .feedback,
+        .explanation,
+        .source,
+        .score-item,
+        .tab-btn,
+        .review-btn,
+        .theme-btn,
+        header,
+        .input-section,
+        .question-card {
+            font-family: "Anek Bangla", "Noto Sans Bengali", system-ui, sans-serif;
         }
 
         body {
@@ -1068,20 +1102,6 @@
             box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
         }
 
-        /* Exam button special color */
-        /* .btn-row button[style*="7c3aed"] {
-            background: linear-gradient(135deg, #7c3aed, #6366f1) !important;
-            color: white !important;
-            border: none !important;
-        } */
-
-        /* Clear progress (danger) */
-        /* .btn-row button[style*="127,29,29"] {
-            background: rgba(127, 29, 29, 0.75) !important;
-            border-color: rgba(248, 113, 113, 0.45) !important;
-            color: #fecaca !important;
-        } */
-
         /* Mobile: 2 columns when possible */
         @media (max-width: 640px) {
             .btn-row {
@@ -1486,6 +1506,97 @@
         /* Focus ring already handled by existing styles, just ensure spinner doesn't break it */
         input[type="number"]:focus::-webkit-inner-spin-button {
             border-left-color: var(--primary);
+        }
+
+        /* ===== MathJax বাংলা ফিক্স (গুরুত্বপূর্ণ) ===== */
+        mjx-container {
+            overflow: visible !important;
+            max-width: 100%;
+        }
+
+        /* MathJax টেক্সট অংশে বাংলা ফন্ট জোর করে */
+        mjx-container mjx-mtext,
+        mjx-container .mjx-mtext,
+        mjx-mtext {
+            font-family: "Noto Sans Bengali", "Anek Bangla", system-ui, sans-serif !important;
+            font-weight: 500 !important;
+            font-style: normal !important;
+            letter-spacing: normal !important;
+        }
+
+        /* fraction এবং লম্বা টেক্সট যাতে কেটে না যায় */
+        .q-text mjx-container,
+        .option mjx-container,
+        .feedback mjx-container,
+        .explanation mjx-container {
+            display: inline-block;
+            max-width: 100%;
+            overflow-x: auto;
+            overflow-y: visible;
+            /* tical-align: middle; */
+            line-height: 1.4;
+        }
+
+        /* option-এর ভিতরে math একটু ছোট করে সুন্দর দেখানোর জন্য */
+        .option mjx-container {
+            font-size: 0.92em;
+        }
+
+        /* ===== HTML Fraction (বাংলা টেক্সটের জন্য) ===== */
+        .math-frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 4px;
+            line-height: 1.25;
+            font-size: 0.95em;
+        }
+
+        .math-frac .num {
+            padding: 0 6px 3px;
+            border-bottom: 1.5px solid currentColor;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .math-frac .den {
+            padding: 3px 6px 0;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        /* option-এর ভিতরে একটু ছোট */
+        .option .math-frac {
+            font-size: 0.92em;
+        }
+
+        /* ===== HTML Fraction (শুধু বাংলা টেক্সটের জন্য) ===== */
+        .math-frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 4px;
+            line-height: 1.3;
+            font-size: 0.95em;
+        }
+
+        .math-frac .num {
+            padding: 0 6px 2px;
+            border-bottom: 1.5px solid currentColor;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .math-frac .den {
+            padding: 2px 6px 0;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .option .math-frac {
+            font-size: 0.92em;
         }
     </style>
 </head>
@@ -2931,6 +3042,218 @@
             let enStr = str.toString().replace(/[০-৯]/g, d => bnDigits.indexOf(d));
             return parseInt(enStr, 10) || 0;
         }
+
+        // \frac{\text{...}}{\text{...}} → HTML fraction (বাংলা ঠিক রাখার জন্য)
+        // সব \text{বাংলা} এবং text-fraction কে HTML/প্লেইন টেক্সটে কনভার্ট করে
+        function convertTextFractions(text) {
+            if (!text) return text;
+
+            // প্রতিটা $...$ ব্লক আলাদা করে প্রসেস করি
+            return text.replace(/\$([^$]+)\$/g, (match, content) => {
+                const hasBengali = /[\u0980-\u09FF]/.test(content);
+
+                // বাংলা নেই → MathJax-এর জন্য যেমন আছে তেমন রাখি
+                if (!hasBengali) {
+                    return match; // $...$ অপরিবর্তিত
+                }
+
+                // ---------- বাংলা আছে → ক্লিন করি ----------
+                let cleaned = content;
+
+                // \frac{\text{A}}{\text{B}} → HTML fraction
+                cleaned = cleaned.replace(
+                    /\\frac\s*\{\s*\\text\s*\{([^}]*)\}\s*\}\s*\{\s*\\text\s*\{([^}]*)\}\s*\}/gi,
+                    (_, num, den) =>
+                        `<span class="math-frac"><span class="num">${num.trim()}</span><span class="den">${den.trim()}</span></span>`
+                );
+
+                // \frac{A}{B} → HTML fraction
+                cleaned = cleaned.replace(
+                    /\\frac\s*\{([^}]*)\}\s*\{([^}]*)\}/gi,
+                    (_, num, den) =>
+                        `<span class="math-frac"><span class="num">${num.trim()}</span><span class="den">${den.trim()}</span></span>`
+                );
+
+                // \text{...} সরাই
+                cleaned = cleaned.replace(/\\text\s*\{([^}]*)\}/gi, '$1');
+
+                // সাধারণ সিম্বল
+                cleaned = cleaned
+                    .replace(/\\times/g, ' × ')
+                    .replace(/\\div/g, ' ÷ ')
+                    .replace(/\\pm/g, ' ± ')
+                    .replace(/\\cdot/g, ' · ')
+                    .replace(/\\left/g, '')
+                    .replace(/\\right/g, '')
+                    .replace(/\\,/g, ' ')
+                    .replace(/\\\s/g, ' ');
+
+                return cleaned.trim();
+            });
+        }
+
+        function cleanExplanation(text) {
+            if (!text) return text;
+
+            // বাংলা না থাকলে হালকা
+            if (!/[\u0980-\u09FF]/.test(text)) {
+                return text
+                    .replace(/\\text\s*\{([^}]*)\}/gi, '$1')
+                    .replace(/\\pm/g, ' ± ')
+                    .replace(/\\times/g, ' × ');
+            }
+
+            // ---------- বাংলা আছে → জোরালো ক্লিন ----------
+            let cleaned = text;
+
+            // সব $...$ ব্লক
+            cleaned = cleaned.replace(/\$([^$]+)\$/g, (match, content) => {
+                let c = content.trim();
+
+                // fraction → HTML
+                c = c.replace(
+                    /\\frac\s*\{\s*\\text\s*\{([^}]*)\}\s*\}\s*\{\s*\\text\s*\{([^}]*)\}\s*\}/gi,
+                    (_, n, d) => `<span class="math-frac"><span class="num">${n.trim()}</span><span class="den">${d.trim()}</span></span>`
+                );
+                c = c.replace(
+                    /\\frac\s*\{([^}]*)\}\s*\{([^}]*)\}/gi,
+                    (_, n, d) => `<span class="math-frac"><span class="num">${n.trim()}</span><span class="den">${d.trim()}</span></span>`
+                );
+
+                // vector & hat
+                c = c
+                    .replace(/\\vec\s*\{([^}]*)\}/gi, '→$1')      // \vec{A} → →A
+                    .replace(/\\hat\s*\{([^}]*)\}/gi, '$1̂')      // \hat{i} → î
+                    .replace(/\\vec\s*([A-Za-z])/gi, '→$1')
+                    .replace(/\\hat\s*([A-Za-z])/gi, '$1̂');
+
+                // অন্যান্য
+                c = c
+                    .replace(/\\text\s*\{([^}]*)\}/gi, '$1')
+                    .replace(/\\Delta/g, 'Δ')
+                    .replace(/\\delta/g, 'δ')
+                    .replace(/\\therefore/g, '∴')
+                    .replace(/\\because/g, '∵')
+                    .replace(/\\times/g, ' × ')
+                    .replace(/\\div/g, ' ÷ ')
+                    .replace(/\\pm/g, ' ± ')
+                    .replace(/\\cdot/g, ' · ')
+                    .replace(/\\pi/g, 'π')
+                    .replace(/\\%/g, '%')
+                    .replace(/\\circ/g, '°')
+                    .replace(/\\left/g, '')
+                    .replace(/\\right/g, '')
+                    .replace(/\\,/g, ' ')
+                    .replace(/\\\s/g, ' ')
+                    .replace(/\{/g, '')
+                    .replace(/\}/g, '')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+
+                return c;
+            });
+
+            // $ এর বাইরে থাকা command
+            cleaned = cleaned
+                .replace(/\\vec\s*\{([^}]*)\}/gi, '→$1')
+                .replace(/\\hat\s*\{([^}]*)\}/gi, '$1̂')
+                .replace(/\\vec\s*([A-Za-z])/gi, '→$1')
+                .replace(/\\hat\s*([A-Za-z])/gi, '$1̂')
+                .replace(/\\text\s*\{([^}]*)\}/gi, '$1')
+                .replace(/\\Delta/g, 'Δ')
+                .replace(/\\therefore/g, '∴')
+                .replace(/\\times/g, ' × ')
+                .replace(/\\pm/g, ' ± ')
+                .replace(/\\pi/g, 'π')
+                .replace(/\\frac/g, '')
+                .replace(/\{/g, '')
+                .replace(/\}/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            return cleaned;
+        } function cleanExplanation(text) {
+            if (!text) return text;
+
+            // বাংলা না থাকলে হালকা
+            if (!/[\u0980-\u09FF]/.test(text)) {
+                return text
+                    .replace(/\\text\s*\{([^}]*)\}/gi, '$1')
+                    .replace(/\\pm/g, ' ± ')
+                    .replace(/\\times/g, ' × ');
+            }
+
+            // ---------- বাংলা আছে → জোরালো ক্লিন ----------
+            let cleaned = text;
+
+            // সব $...$ ব্লক
+            cleaned = cleaned.replace(/\$([^$]+)\$/g, (match, content) => {
+                let c = content.trim();
+
+                // fraction → HTML
+                c = c.replace(
+                    /\\frac\s*\{\s*\\text\s*\{([^}]*)\}\s*\}\s*\{\s*\\text\s*\{([^}]*)\}\s*\}/gi,
+                    (_, n, d) => `<span class="math-frac"><span class="num">${n.trim()}</span><span class="den">${d.trim()}</span></span>`
+                );
+                c = c.replace(
+                    /\\frac\s*\{([^}]*)\}\s*\{([^}]*)\}/gi,
+                    (_, n, d) => `<span class="math-frac"><span class="num">${n.trim()}</span><span class="den">${d.trim()}</span></span>`
+                );
+
+                // vector & hat
+                c = c
+                    .replace(/\\vec\s*\{([^}]*)\}/gi, '→$1')      // \vec{A} → →A
+                    .replace(/\\hat\s*\{([^}]*)\}/gi, '$1̂')      // \hat{i} → î
+                    .replace(/\\vec\s*([A-Za-z])/gi, '→$1')
+                    .replace(/\\hat\s*([A-Za-z])/gi, '$1̂');
+
+                // অন্যান্য
+                c = c
+                    .replace(/\\text\s*\{([^}]*)\}/gi, '$1')
+                    .replace(/\\Delta/g, 'Δ')
+                    .replace(/\\delta/g, 'δ')
+                    .replace(/\\therefore/g, '∴')
+                    .replace(/\\because/g, '∵')
+                    .replace(/\\times/g, ' × ')
+                    .replace(/\\div/g, ' ÷ ')
+                    .replace(/\\pm/g, ' ± ')
+                    .replace(/\\cdot/g, ' · ')
+                    .replace(/\\pi/g, 'π')
+                    .replace(/\\%/g, '%')
+                    .replace(/\\circ/g, '°')
+                    .replace(/\\left/g, '')
+                    .replace(/\\right/g, '')
+                    .replace(/\\,/g, ' ')
+                    .replace(/\\\s/g, ' ')
+                    .replace(/\{/g, '')
+                    .replace(/\}/g, '')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+
+                return c;
+            });
+
+            // $ এর বাইরে থাকা command
+            cleaned = cleaned
+                .replace(/\\vec\s*\{([^}]*)\}/gi, '→$1')
+                .replace(/\\hat\s*\{([^}]*)\}/gi, '$1̂')
+                .replace(/\\vec\s*([A-Za-z])/gi, '→$1')
+                .replace(/\\hat\s*([A-Za-z])/gi, '$1̂')
+                .replace(/\\text\s*\{([^}]*)\}/gi, '$1')
+                .replace(/\\Delta/g, 'Δ')
+                .replace(/\\therefore/g, '∴')
+                .replace(/\\times/g, ' × ')
+                .replace(/\\pm/g, ' ± ')
+                .replace(/\\pi/g, 'π')
+                .replace(/\\frac/g, '')
+                .replace(/\{/g, '')
+                .replace(/\}/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            return cleaned;
+        }
+
         function parseMarkdown(text) {
             if (!text || !text.trim()) return [];
 
@@ -3064,29 +3387,37 @@
             }
 
             let explanation = null;
+
             const explPatterns = [
-                /(?:\*\*)?সমাধান\s*[:：]?\s*\*?\s*([\s\S]+?)(?=(?:\*\*)?উত্তর|$)/i,
-                /(?:\*\*)?ব্যাখ্যা\s*[:：]?\s*\*?\s*([\s\S]+?)(?=(?:\*\*)?উত্তর|$)/i,
-                /সমাধান\s*[:：]\s*([\s\S]+?)(?=(?:\*\*)?উত্তর|উত্তর\s*[:：]|$)/i,
-                /ব্যাখ্যা\s*[:：]\s*([\s\S]+?)(?=(?:\*\*)?উত্তর|উত্তর\s*[:：]|$)/i
+                // সমাধান: ... (পুরো বাকি অংশ নাও)
+                /(?:\*\*)?সমাধান\s*[:：]?\s*\*?\s*([\s\S]*?)(?=(?:\*\*)?(?:উত্তর|Ans)\s*[:：]|$)/i,
+                // ব্যাখ্যা: ...
+                /(?:\*\*)?ব্যাখ্যা\s*[:：]?\s*\*?\s*([\s\S]*?)(?=(?:\*\*)?(?:উত্তর|Ans)\s*[:：]|$)/i,
+                // সমাধানের পর সরাসরি টেক্সট
+                /সমাধান\s*[:：]\s*([\s\S]*?)(?=(?:\*\*)?উত্তর|$)/i
             ];
 
             for (const pat of explPatterns) {
                 const em = answerPart.match(pat);
-                if (em) {
+                if (em && em[1] && em[1].trim().length > 5) {
                     explanation = cleanText(em[1]);
-                    const nextQ = explanation.search(/(?:\*\*)?\s*(?:\d+|[০-৯]+)\s*[।\.]/);
-                    if (nextQ > 15) explanation = explanation.slice(0, nextQ).trim();
                     break;
                 }
             }
 
+            // যদি উপরের প্যাটার্ন না পায়, তাহলে উত্তরের পরের পুরো অংশ নাও
             if (!explanation) {
                 const parts = answerPart.split(/(?:\*\*)?উত্তর\s*[:：]/i);
                 if (parts.length > 1) {
-                    const afterAns = parts[1];
-                    const em2 = afterAns.match(/(?:\*\*)?(?:সমাধান|ব্যাখ্যা)\s*[:：]?\s*\*?\s*([\s\S]+)/i);
-                    if (em2) explanation = cleanText(em2[1]);
+                    let after = parts[1];
+                    // উত্তরের পর যদি সমাধান/ব্যাখ্যা থাকে
+                    const em2 = after.match(/(?:\*\*)?(?:সমাধান|ব্যাখ্যা)\s*[:：]?\s*\*?\s*([\s\S]+)/i);
+                    if (em2) {
+                        explanation = cleanText(em2[1]);
+                    } else {
+                        // নাহলে উত্তরের পরের সব টেক্সট
+                        explanation = cleanText(after);
+                    }
                 }
             }
 
@@ -3143,7 +3474,11 @@
 
         function cleanText(t) {
             if (!t) return null;
-            return t.replace(/\*\*/g, '').replace(/\*+$/g, '').replace(/^\*+/g, '').trim();
+            return t
+                .replace(/\*\*/g, '')
+                .replace(/\*+$/g, '')
+                .replace(/^\*+/g, '')
+                .trim();
         }
 
         /* ===================== UI ===================== */
@@ -3299,16 +3634,23 @@
         function typesetMath(container) {
             const doTypeset = () => {
                 if (window.MathJax && MathJax.typesetPromise) {
-                    MathJax.typesetPromise([container]).catch(err => console.warn('MathJax error:', err));
+                    MathJax.typesetPromise([container])
+                        .then(() => {
+                            // বাংলা ফন্ট আবার জোর করে লাগানো (কিছু ব্রাউজারে দরকার)
+                            container.querySelectorAll('mjx-mtext, .mjx-mtext').forEach(el => {
+                                el.style.fontFamily = '"Anek Bangla", "Noto Sans Bengali", system-ui, sans-serif';
+                            });
+                        })
+                        .catch(err => console.warn('MathJax error:', err));
                 }
             };
 
             if (window.MathJax && MathJax.startup && MathJax.startup.promise) {
                 MathJax.startup.promise.then(doTypeset).catch(doTypeset);
             } else {
-                // MathJax এখনো লোড হয়নি → একটু অপেক্ষা করে আবার চেষ্টা
                 setTimeout(doTypeset, 300);
                 setTimeout(doTypeset, 1000);
+                setTimeout(doTypeset, 2000);
             }
         }
 
@@ -3574,12 +3916,15 @@
                         }
                     }
 
+                    // ★ এখানে convert করুন
+                    const safeOpt = convertTextFractions(opt);
+
                     return `
-              <div class="option ${extraClass}" data-q="${index}" data-opt="${i}" onclick="checkAnswer(${index}, ${i})">
-                <span class="option-label">${String.fromCharCode(97 + i)}</span>
-                <span>${opt}</span>
-              </div>
-            `;
+  <div class="option ${extraClass}" data-q="${index}" data-opt="${i}" onclick="checkAnswer(${index}, ${i})">
+    <span class="option-label">${String.fromCharCode(97 + i)}</span>
+    <span>${safeOpt}</span>
+  </div>
+`;
                 }).join('');
 
                 let feedbackContent = '';
@@ -3592,23 +3937,23 @@
 
                     if (!isUserCorrect) {
                         feedbackContent = `
-                    <div class="feedback-title">✗ Wrong Answer</div>
-                    <div>Your Answer: <strong>(${selectedIdx !== undefined ? String.fromCharCode(97 + selectedIdx) : 'No answer given'})</strong></div>
-                    <div>Correct Answer: <strong>(${String.fromCharCode(97 + q.answer)}) ${q.options[q.answer]}</strong></div>
-                    ${q.explanation ? `<div class="explanation"><strong>Explanation / Solution:</strong><br>${q.explanation}</div>` : ''}
-                `;
+        <div class="feedback-title">✗ Wrong Answer</div>
+        <div>Your Answer: <strong>(${selectedIdx !== undefined ? String.fromCharCode(97 + selectedIdx) : 'No answer given'})</strong></div>
+        <div>Correct Answer: <strong>(${String.fromCharCode(97 + q.answer)}) ${convertTextFractions(q.options[q.answer])}</strong></div>
+        ${q.explanation ? `<div class="explanation"><strong>Explanation / Solution:</strong><br>${cleanExplanation(q.explanation)}</div>` : ''}
+    `;
                     } else {
                         feedbackContent = `
-                    <div class="feedback-title">✓ Correct Answer!</div>
-                    ${q.explanation ? `<div class="explanation"><strong>Explanation / Solution:</strong><br>${q.explanation}</div>` : ''}
-                `;
+        <div class="feedback-title">✓ Correct Answer!</div>
+        ${q.explanation ? `<div class="explanation"><strong>Explanation / Solution:</strong><br>${cleanExplanation(q.explanation)}</div>` : ''}
+    `;
                     }
                 }
 
                 const serial = index + 1;
                 card.innerHTML = `
           <div class="q-number">Question ${serial}</div>
-          <div class="q-text">${q.text}</div>
+          <div class="q-text">${convertTextFractions(q.text)}</div>
           <div class="options">${optionsHtml}</div>
           <div class="${feedbackClass}" id="feedback-${index}">${feedbackContent}</div>
           ${q.source ? `<div class="source">Source: ${q.source}</div>` : ''}
@@ -3746,7 +4091,7 @@
 
                             <br>
 
-                            ${q.explanation}
+                            ${cleanExplanation(q.explanation)}
                         </div>
                         `
                             : ''
