@@ -1296,6 +1296,197 @@
             visibility: visible;
             transition: opacity 0.3s ease 0.1s;
         }
+
+        /* ===== Exam Modal Tabs ===== */
+        .exam-tab-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .exam-tab-btn {
+            flex: 1;
+            min-width: 0;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: rgba(15, 23, 42, 0.55);
+            color: #e2e8f0;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .exam-tab-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 4px 14px var(--primary-glow);
+        }
+
+        .exam-tab-panel {
+            display: none;
+        }
+
+        .exam-tab-panel.active {
+            display: block;
+        }
+
+        .chapter-check-list {
+            max-height: 220px;
+            overflow-y: auto;
+            margin: 10px 0;
+            padding: 8px;
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            background: rgba(2, 6, 23, 0.4);
+        }
+
+        .chapter-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 6px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+            font-size: 0.92rem;
+        }
+
+        .chapter-row:last-child {
+            border-bottom: none;
+        }
+
+        .chapter-row label {
+            flex: 1;
+            margin: 0 !important;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chapter-row input[type="number"] {
+            width: 70px;
+            min-height: 36px;
+            padding: 6px 8px;
+            font-size: 0.9rem;
+        }
+
+        .subject-check-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 8px 0 12px;
+        }
+
+        .subject-check-list label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0 !important;
+            cursor: pointer;
+            font-size: 0.9rem;
+            background: rgba(30, 41, 59, 0.5);
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--glass-border);
+        }
+
+        #examModalStatus.warn {
+            color: #fbbf24;
+        }
+
+        /* ===== Number Input Spinner – Theme Aware ===== */
+        input[type="number"] {
+            -moz-appearance: textfield;
+            /* Firefox: hide default */
+        }
+
+        /* Chrome, Edge, Safari */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            appearance: none;
+            margin: 0;
+            width: 22px;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(96, 165, 250, 0.25), rgba(129, 140, 248, 0.2));
+            border-left: 1px solid var(--glass-border);
+            border-radius: 0 12px 12px 0;
+            cursor: pointer;
+            opacity: 0.85;
+            transition: background 0.25s ease, opacity 0.2s ease;
+            position: relative;
+        }
+
+        /* Custom up / down arrows using linear-gradient triangles */
+        input[type="number"]::-webkit-inner-spin-button {
+            background-image:
+                linear-gradient(45deg, transparent 40%, var(--primary) 40%, var(--primary) 60%, transparent 60%),
+                linear-gradient(-45deg, transparent 40%, var(--primary) 40%, var(--primary) 60%, transparent 60%),
+                linear-gradient(45deg, transparent 40%, var(--primary) 40%, var(--primary) 60%, transparent 60%),
+                linear-gradient(-45deg, transparent 40%, var(--primary) 40%, var(--primary) 60%, transparent 60%);
+            background-size: 8px 5px, 8px 5px, 8px 5px, 8px 5px;
+            background-position: center 28%, center 28%, center 72%, center 72%;
+            background-repeat: no-repeat;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button:hover,
+        input[type="number"]::-webkit-outer-spin-button:hover {
+            opacity: 1;
+            background-color: rgba(96, 165, 250, 0.35);
+        }
+
+        /* ===== Male Theme ===== */
+        body.theme-male input[type="number"]::-webkit-inner-spin-button,
+        body.theme-male input[type="number"]::-webkit-outer-spin-button {
+            background: linear-gradient(180deg, rgba(59, 130, 246, 0.28), rgba(37, 99, 235, 0.22));
+            border-left-color: rgba(96, 165, 250, 0.25);
+        }
+
+        body.theme-male input[type="number"]::-webkit-inner-spin-button {
+            background-image:
+                linear-gradient(45deg, transparent 40%, #60a5fa 40%, #60a5fa 60%, transparent 60%),
+                linear-gradient(-45deg, transparent 40%, #60a5fa 40%, #60a5fa 60%, transparent 60%),
+                linear-gradient(45deg, transparent 40%, #60a5fa 40%, #60a5fa 60%, transparent 60%),
+                linear-gradient(-45deg, transparent 40%, #60a5fa 40%, #60a5fa 60%, transparent 60%);
+            background-size: 8px 5px, 8px 5px, 8px 5px, 8px 5px;
+            background-position: center 28%, center 28%, center 72%, center 72%;
+            background-repeat: no-repeat;
+        }
+
+        body.theme-male input[type="number"]::-webkit-inner-spin-button:hover {
+            background-color: rgba(59, 130, 246, 0.4);
+        }
+
+        /* ===== Female Theme ===== */
+        body.theme-female input[type="number"]::-webkit-inner-spin-button,
+        body.theme-female input[type="number"]::-webkit-outer-spin-button {
+            background: linear-gradient(180deg, rgba(236, 72, 153, 0.28), rgba(219, 39, 119, 0.22));
+            border-left-color: rgba(244, 114, 182, 0.3);
+        }
+
+        body.theme-female input[type="number"]::-webkit-inner-spin-button {
+            background-image:
+                linear-gradient(45deg, transparent 40%, #f472b6 40%, #f472b6 60%, transparent 60%),
+                linear-gradient(-45deg, transparent 40%, #f472b6 40%, #f472b6 60%, transparent 60%),
+                linear-gradient(45deg, transparent 40%, #f472b6 40%, #f472b6 60%, transparent 60%),
+                linear-gradient(-45deg, transparent 40%, #f472b6 40%, #f472b6 60%, transparent 60%);
+            background-size: 8px 5px, 8px 5px, 8px 5px, 8px 5px;
+            background-position: center 28%, center 28%, center 72%, center 72%;
+            background-repeat: no-repeat;
+        }
+
+        body.theme-female input[type="number"]::-webkit-inner-spin-button:hover {
+            background-color: rgba(236, 72, 153, 0.4);
+        }
+
+        /* Focus ring already handled by existing styles, just ensure spinner doesn't break it */
+        input[type="number"]:focus::-webkit-inner-spin-button {
+            border-left-color: var(--primary);
+        }
     </style>
 </head>
 
@@ -1352,58 +1543,114 @@
 
 <!-- Make Exam Modal -->
 <div id="examModal" class="modal-overlay" style="display:none;">
-    <div class="modal-box" style="max-width:520px; max-height:90vh; overflow-y:auto;">
+    <div class="modal-box" style="max-width:560px; max-height:92vh; overflow-y:auto;">
         <h2>📝 Exam Generator</h2>
-        <p style="font-size:0.9rem; color:#94a3b8; margin-bottom:12px;">Set the number of questions you want from each
-            subject</p>
 
-        <label>Total Questions</label>
-        <input type="number" id="totalExamQ" min="1" max="500" value="50"
-            style="width:100%; padding:10px 12px; border-radius:10px; border:2px solid #334155; background:#0f172a; color:#f8fafc; font-size:1rem; margin-bottom:8px;">
+        <!-- Tabs -->
+        <div class="exam-tab-bar">
+            <button type="button" class="exam-tab-btn active" data-tab="complete"
+                onclick="switchExamTab('complete')">Complete Syllabus</button>
+            <button type="button" class="exam-tab-btn" data-tab="subject" onclick="switchExamTab('subject')">Subject
+                Wise</button>
+            <button type="button" class="exam-tab-btn" data-tab="mixed" onclick="switchExamTab('mixed')">Mixed
+                Subject</button>
+        </div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; margin-top:10px;">
-            <div>
-                <label style="margin:0 0 4px;">Physics 1st Paper</label>
-                <input type="number" id="exam_physics1" min="0" max="200" value="10" class="exam-sub-input"
-                    style="width:100%; padding:8px 10px; border-radius:8px; border:2px solid #334155; background:#0f172a; color:#f8fafc;">
-            </div>
-            <div>
-                <label style="margin:0 0 4px;">Physics 2nd Paper</label>
-                <input type="number" id="exam_physics2" min="0" max="200" value="10" class="exam-sub-input"
-                    style="width:100%; padding:8px 10px; border-radius:8px; border:2px solid #334155; background:#0f172a; color:#f8fafc;">
-            </div>
-            <div>
-                <label style="margin:0 0 4px;">Chemistry 1st</label>
-                <input type="number" id="exam_chemistry1" min="0" max="200" value="5" class="exam-sub-input"
-                    style="width:100%; padding:8px 10px; border-radius:8px; border:2px solid #334155; background:#0f172a; color:#f8fafc;">
-            </div>
-            <div>
-                <label style="margin:0 0 4px;">Chemistry 2nd</label>
-                <input type="number" id="exam_chemistry2" min="0" max="200" value="5" class="exam-sub-input"
-                    style="width:100%; padding:8px 10px; border-radius:8px; border:2px solid #334155; background:#0f172a; color:#f8fafc;">
-            </div>
-            <div>
-                <label style="margin:0 0 4px;">Biology 1st (Botany)</label>
-                <input type="number" id="exam_biology1" min="0" max="200" value="5" class="exam-sub-input"
-                    style="width:100%; padding:8px 10px; border-radius:8px; border:2px solid #334155; background:#0f172a; color:#f8fafc;">
-            </div>
-            <div>
-                <label style="margin:0 0 4px;">Biology 2nd (Zoology)</label>
-                <input type="number" id="exam_biology2" min="0" max="200" value="5" class="exam-sub-input"
-                    style="width:100%; padding:8px 10px; border-radius:8px; border:2px solid #334155; background:#0f172a; color:#f8fafc;">
-            </div>
-            <div>
-                <label style="margin:0 0 4px;">English</label>
-                <input type="number" id="exam_english" min="0" max="200" value="5" class="exam-sub-input"
-                    style="width:100%; padding:8px 10px; border-radius:8px; border:2px solid #334155; background:#0f172a; color:#f8fafc;">
-            </div>
-            <div>
-                <label style="margin:0 0 4px;">General Knowledge</label>
-                <input type="number" id="exam_gk" min="0" max="200" value="5" class="exam-sub-input"
-                    style="width:100%; padding:8px 10px; border-radius:8px; border:2px solid #334155; background:#0f172a; color:#f8fafc;">
+        <!-- ========== TAB 1: Complete Syllabus (পুরনো) ========== -->
+        <div id="examTabComplete" class="exam-tab-panel active">
+            <p style="font-size:0.9rem; color:#94a3b8; margin-bottom:12px;">Set the number of questions you want from
+                each subject</p>
+
+            <label>Total Questions</label>
+            <input type="number" id="totalExamQ" min="1" max="500" value="50"
+                style="width:100%; padding:10px 12px; border-radius:10px; border:2px solid #334155; background:#0f172a; color:#f8fafc; font-size:1rem; margin-bottom:8px;">
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; margin-top:10px;">
+                <div>
+                    <label style="margin:0 0 4px;">Physics 1st Paper</label>
+                    <input type="number" id="exam_physics1" min="0" max="200" value="10" class="exam-sub-input"
+                        style="width:100%; padding:8px 10px; border-radius:8px; border:2px solid #334155; background:#0f172a; color:#f8fafc;">
+                </div>
+                <div>
+                    <label style="margin:0 0 4px;">Physics 2nd Paper</label>
+                    <input type="number" id="exam_physics2" min="0" max="200" value="10" class="exam-sub-input"
+                        style="width:100%; padding:8px 10px; border-radius:8px; border:2px solid #334155; background:#0f172a; color:#f8fafc;">
+                </div>
+                <div>
+                    <label style="margin:0 0 4px;">Chemistry 1st</label>
+                    <input type="number" id="exam_chemistry1" min="0" max="200" value="5" class="exam-sub-input"
+                        style="width:100%; padding:8px 10px; border-radius:8px; border:2px solid #334155; background:#0f172a; color:#f8fafc;">
+                </div>
+                <div>
+                    <label style="margin:0 0 4px;">Chemistry 2nd</label>
+                    <input type="number" id="exam_chemistry2" min="0" max="200" value="5" class="exam-sub-input"
+                        style="width:100%; padding:8px 10px; border-radius:8px; border:2px solid #334155; background:#0f172a; color:#f8fafc;">
+                </div>
+                <div>
+                    <label style="margin:0 0 4px;">Biology 1st (Botany)</label>
+                    <input type="number" id="exam_biology1" min="0" max="200" value="5" class="exam-sub-input"
+                        style="width:100%; padding:8px 10px; border-radius:8px; border:2px solid #334155; background:#0f172a; color:#f8fafc;">
+                </div>
+                <div>
+                    <label style="margin:0 0 4px;">Biology 2nd (Zoology)</label>
+                    <input type="number" id="exam_biology2" min="0" max="200" value="5" class="exam-sub-input"
+                        style="width:100%; padding:8px 10px; border-radius:8px; border:2px solid #334155; background:#0f172a; color:#f8fafc;">
+                </div>
+                <div>
+                    <label style="margin:0 0 4px;">English</label>
+                    <input type="number" id="exam_english" min="0" max="200" value="5" class="exam-sub-input"
+                        style="width:100%; padding:8px 10px; border-radius:8px; border:2px solid #334155; background:#0f172a; color:#f8fafc;">
+                </div>
+                <div>
+                    <label style="margin:0 0 4px;">General Knowledge</label>
+                    <input type="number" id="exam_gk" min="0" max="200" value="5" class="exam-sub-input"
+                        style="width:100%; padding:8px 10px; border-radius:8px; border:2px solid #334155; background:#0f172a; color:#f8fafc;">
+                </div>
             </div>
         </div>
 
+        <!-- ========== TAB 2: Subject Wise ========== -->
+        <div id="examTabSubject" class="exam-tab-panel">
+            <label>Select Subject</label>
+            <label style="margin-top:12px;">Total Questions (optional)</label>
+            <input type="number" id="examSubjectTotalQ" min="1" max="500"
+                placeholder="e.g. 30 – leave blank to use chapter inputs"
+                style="width:100%; padding:10px 12px; border-radius:10px; border:2px solid #334155; background:#0f172a; color:#f8fafc; font-size:1rem;">
+            <p style="font-size:0.8rem; color:#94a3b8; margin-top:4px;">Enter total → auto distributes randomly among
+                selected chapters</p>
+            <select id="examSubjectSelect" onchange="onExamSubjectChange()">
+                <option value="">-- Select Subject --</option>
+            </select>
+            <p id="examSubjectInfo" style="font-size:0.82rem; color:#94a3b8; margin-top:6px;"></p>
+
+            <label style="margin-top:12px;">Select Chapters & Questions</label>
+            <div id="examChapterList" class="chapter-check-list">
+                <p style="color:#94a3b8; font-size:0.9rem; text-align:center; padding:12px;">Select a subject first</p>
+            </div>
+            <p style="font-size:0.8rem; color:#94a3b8;">Leave number blank → random from that chapter. Total will be sum
+                of selected.</p>
+        </div>
+
+        <!-- ========== TAB 3: Mixed Subject ========== -->
+        <div id="examTabMixed" class="exam-tab-panel">
+            <label>Select Subjects</label>
+            <label style="margin-top:12px;">Total Questions (optional)</label>
+            <input type="number" id="examMixedTotalQ" min="1" max="500"
+                placeholder="e.g. 40 – leave blank to use chapter inputs"
+                style="width:100%; padding:10px 12px; border-radius:10px; border:2px solid #334155; background:#0f172a; color:#f8fafc; font-size:1rem;">
+            <p style="font-size:0.8rem; color:#94a3b8; margin-top:4px;">Enter total → auto distributes randomly among
+                selected chapters</p>
+            <div id="examMixedSubjectList" class="subject-check-list"></div>
+
+            <label style="margin-top:12px;">Select Chapters & Questions (from selected subjects)</label>
+            <div id="examMixedChapterList" class="chapter-check-list">
+                <p style="color:#94a3b8; font-size:0.9rem; text-align:center; padding:12px;">Select subjects first</p>
+            </div>
+            <p style="font-size:0.8rem; color:#94a3b8;">Leave number blank → random. Warning if you ask more than
+                available.</p>
+        </div>
+
+        <!-- ===== Common options (সব ট্যাবে একই) ===== -->
         <label style="margin-top:14px;">Marks per question</label>
         <input type="number" id="examMarksPerQ" min="0" max="10" step="0.25" value="1"
             style="width:100%; padding:10px 12px; border-radius:12px; border:1px solid var(--glass-border); background:rgba(2,6,23,0.7); color:#f8fafc; font-size:1rem;">
@@ -1412,7 +1659,7 @@
         <input type="number" id="examNegativeMark" min="0" max="5" step="0.25" value="0"
             placeholder="0 = No negative marking"
             style="width:100%; padding:10px 12px; border-radius:12px; border:1px solid var(--glass-border); background:rgba(2,6,23,0.7); color:#f8fafc; font-size:1rem;">
-        <p style="font-size:0.8rem; color:#94a3b8; margin-top:4px;">By Default: Per Correct 1 and Wrong 0 </p>
+        <p style="font-size:0.8rem; color:#94a3b8; margin-top:4px;">By Default: Per Correct 1 and Wrong 0</p>
 
         <label style="margin-top:14px;">Timer (Minutes) – Leave blank to disable timer</label>
         <input type="number" id="examTimerMin" min="0" max="300" placeholder="e.g., 60"
@@ -1607,28 +1854,485 @@
             gk: 'General Knowledge'
         };
 
+        // ========== Demo / Exam Data Index (counts) ==========
+        let demoDataIndex = null;
+
+        function buildDemoDataIndex(records) {
+            const bySubject = {};
+            let grandTotal = 0;
+
+            if (!Array.isArray(records)) {
+                return { bySubject: {}, grandTotal: 0 };
+            }
+
+            for (const r of records) {
+                if (!r || !r.subject || r.chapter === undefined || r.chapter === null || !r.questions) continue;
+
+                const sub = String(r.subject);
+                const ch = String(r.chapter);
+                const blocks = extractQuestionBlocks(r.questions);
+                const qCount = blocks.length;
+
+                if (qCount === 0) continue;
+
+                if (!bySubject[sub]) {
+                    bySubject[sub] = { totalQuestions: 0, chapters: {} };
+                }
+                bySubject[sub].totalQuestions += qCount;
+                bySubject[sub].chapters[ch] = (bySubject[sub].chapters[ch] || 0) + qCount;
+                grandTotal += qCount;
+            }
+
+            // chapters sort (numeric preferred)
+            for (const sub of Object.keys(bySubject)) {
+                const sortedCh = {};
+                Object.keys(bySubject[sub].chapters)
+                    .sort((a, b) => {
+                        const na = parseInt(a, 10), nb = parseInt(b, 10);
+                        if (!isNaN(na) && !isNaN(nb)) return na - nb;
+                        return String(a).localeCompare(String(b));
+                    })
+                    .forEach(ch => {
+                        sortedCh[ch] = bySubject[sub].chapters[ch];
+                    });
+                bySubject[sub].chapters = sortedCh;
+            }
+
+            return { bySubject, grandTotal };
+        }
+
         // subject → sorted chapter numbers (যেগুলো questions.json এ আছে)
         let demoChapterIndex = null;
 
-        function buildDemoChapterIndex(records) {
-            const index = {};
-            if (!Array.isArray(records)) return index;
+        function buildDemoDataIndex(records) {
+            const bySubject = {};
+            let grandTotal = 0;
+
+            if (!Array.isArray(records)) {
+                return { bySubject: {}, grandTotal: 0 };
+            }
+
             for (const r of records) {
                 if (!r || !r.subject || r.chapter === undefined || r.chapter === null || !r.questions) continue;
+
                 const sub = String(r.subject);
                 const ch = String(r.chapter);
-                if (!index[sub]) index[sub] = new Set();
-                index[sub].add(ch);
+                const blocks = extractQuestionBlocks(r.questions);
+                const qCount = blocks.length;
+
+                if (qCount === 0) continue;
+
+                if (!bySubject[sub]) {
+                    bySubject[sub] = { totalQuestions: 0, chapters: {} };
+                }
+                bySubject[sub].totalQuestions += qCount;
+                bySubject[sub].chapters[ch] = (bySubject[sub].chapters[ch] || 0) + qCount;
+                grandTotal += qCount;
             }
-            const out = {};
-            for (const sub of Object.keys(index)) {
-                out[sub] = [...index[sub]].sort((a, b) => {
-                    const na = parseInt(a, 10), nb = parseInt(b, 10);
-                    if (!isNaN(na) && !isNaN(nb)) return na - nb;
-                    return String(a).localeCompare(String(b));
+
+            // chapters sort (numeric preferred)
+            for (const sub of Object.keys(bySubject)) {
+                const sortedCh = {};
+                Object.keys(bySubject[sub].chapters)
+                    .sort((a, b) => {
+                        const na = parseInt(a, 10), nb = parseInt(b, 10);
+                        if (!isNaN(na) && !isNaN(nb)) return na - nb;
+                        return String(a).localeCompare(String(b));
+                    })
+                    .forEach(ch => {
+                        sortedCh[ch] = bySubject[sub].chapters[ch];
+                    });
+                bySubject[sub].chapters = sortedCh;
+            }
+
+            return { bySubject, grandTotal };
+        }
+
+        let currentExamTab = 'complete';
+
+        function switchExamTab(tab) {
+            currentExamTab = tab;
+            document.querySelectorAll('.exam-tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tab);
+            });
+            document.getElementById('examTabComplete').classList.toggle('active', tab === 'complete');
+            document.getElementById('examTabSubject').classList.toggle('active', tab === 'subject');
+            document.getElementById('examTabMixed').classList.toggle('active', tab === 'mixed');
+            document.getElementById('examModalStatus').textContent = '';
+            document.getElementById('examModalStatus').className = '';
+        }
+
+        // Make Exam modal state
+        const EXAM_STATE_KEY = 'mcq_exam_modal_state';
+
+        function saveExamModalState() {
+            const state = {
+                tab: currentExamTab || 'complete',
+                // Complete tab
+                physics1: document.getElementById('exam_physics1')?.value || '',
+                physics2: document.getElementById('exam_physics2')?.value || '',
+                chemistry1: document.getElementById('exam_chemistry1')?.value || '',
+                chemistry2: document.getElementById('exam_chemistry2')?.value || '',
+                biology1: document.getElementById('exam_biology1')?.value || '',
+                biology2: document.getElementById('exam_biology2')?.value || '',
+                english: document.getElementById('exam_english')?.value || '',
+                gk: document.getElementById('exam_gk')?.value || '',
+                // Subject Wise
+                subject: document.getElementById('examSubjectSelect')?.value || '',
+                subjectTotal: document.getElementById('examSubjectTotalQ')?.value || '',
+                // Mixed
+                mixedSubjects: [...document.querySelectorAll('.exam-mixed-sub:checked')].map(el => el.value),
+                mixedTotal: document.getElementById('examMixedTotalQ')?.value || '',
+                // Common
+                marks: document.getElementById('examMarksPerQ')?.value || '1',
+                negative: document.getElementById('examNegativeMark')?.value || '0',
+                timer: document.getElementById('examTimerMin')?.value || '',
+                mode: document.querySelector('input[name="examMode"]:checked')?.value || 'practice',
+                // Selected chapters (both tabs)
+                chapters: []
+            };
+
+            // Subject Wise chapters
+            document.querySelectorAll('#examChapterList .exam-ch-check:checked').forEach(chk => {
+                const input = document.querySelector(
+                    `#examChapterList .exam-ch-count[data-sub="${chk.dataset.sub}"][data-ch="${chk.dataset.ch}"]`
+                );
+                state.chapters.push({
+                    sub: chk.dataset.sub,
+                    ch: chk.dataset.ch,
+                    count: input ? input.value : ''
                 });
+            });
+
+            // Mixed chapters
+            document.querySelectorAll('#examMixedChapterList .exam-ch-check:checked').forEach(chk => {
+                const input = document.querySelector(
+                    `#examMixedChapterList .exam-ch-count[data-sub="${chk.dataset.sub}"][data-ch="${chk.dataset.ch}"]`
+                );
+                state.chapters.push({
+                    sub: chk.dataset.sub,
+                    ch: chk.dataset.ch,
+                    count: input ? input.value : ''
+                });
+            });
+
+            try {
+                localStorage.setItem(EXAM_STATE_KEY, JSON.stringify(state));
+            } catch (e) { }
+        }
+
+        function restoreExamModalState() {
+            let state = null;
+            try {
+                state = JSON.parse(localStorage.getItem(EXAM_STATE_KEY) || 'null');
+            } catch (e) { }
+            if (!state) return;
+
+            // Tab
+            if (state.tab) switchExamTab(state.tab);
+
+            // Complete tab values
+            const map = {
+                exam_physics1: state.physics1,
+                exam_physics2: state.physics2,
+                exam_chemistry1: state.chemistry1,
+                exam_chemistry2: state.chemistry2,
+                exam_biology1: state.biology1,
+                exam_biology2: state.biology2,
+                exam_english: state.english,
+                exam_gk: state.gk
+            };
+            Object.entries(map).forEach(([id, val]) => {
+                const el = document.getElementById(id);
+                if (el && val !== undefined && val !== '') el.value = val;
+            });
+            if (typeof updateExamTotal === 'function') updateExamTotal();
+
+            // Common
+            if (document.getElementById('examMarksPerQ') && state.marks) {
+                document.getElementById('examMarksPerQ').value = state.marks;
             }
-            return out;
+            if (document.getElementById('examNegativeMark') && state.negative !== undefined) {
+                document.getElementById('examNegativeMark').value = state.negative;
+            }
+            if (document.getElementById('examTimerMin') && state.timer !== undefined) {
+                document.getElementById('examTimerMin').value = state.timer;
+            }
+            if (state.mode) {
+                const radio = document.querySelector(`input[name="examMode"][value="${state.mode}"]`);
+                if (radio) radio.checked = true;
+            }
+
+            // Subject Wise
+            if (state.subject) {
+                const sel = document.getElementById('examSubjectSelect');
+                if (sel) {
+                    sel.value = state.subject;
+                    onExamSubjectChange(); // rebuild list
+                }
+                if (state.subjectTotal) {
+                    const t = document.getElementById('examSubjectTotalQ');
+                    if (t) t.value = state.subjectTotal;
+                }
+                // restore chapter checks + counts
+                setTimeout(() => {
+                    (state.chapters || []).forEach(item => {
+                        const chk = document.querySelector(
+                            `#examChapterList .exam-ch-check[data-sub="${item.sub}"][data-ch="${item.ch}"]`
+                        );
+                        const inp = document.querySelector(
+                            `#examChapterList .exam-ch-count[data-sub="${item.sub}"][data-ch="${item.ch}"]`
+                        );
+                        if (chk) chk.checked = true;
+                        if (inp && item.count !== undefined) inp.value = item.count;
+                    });
+                    if (state.subjectTotal) {
+                        // keep total as saved
+                        const t = document.getElementById('examSubjectTotalQ');
+                        if (t) t.value = state.subjectTotal;
+                    }
+                }, 50);
+            }
+
+            // Mixed
+            if (state.mixedSubjects && state.mixedSubjects.length) {
+                state.mixedSubjects.forEach(sub => {
+                    const cb = document.querySelector(`.exam-mixed-sub[value="${sub}"]`);
+                    if (cb) cb.checked = true;
+                });
+                onMixedSubjectChange(); // rebuild list
+
+                if (state.mixedTotal) {
+                    const t = document.getElementById('examMixedTotalQ');
+                    if (t) t.value = state.mixedTotal;
+                }
+
+                setTimeout(() => {
+                    (state.chapters || []).forEach(item => {
+                        const chk = document.querySelector(
+                            `#examMixedChapterList .exam-ch-check[data-sub="${item.sub}"][data-ch="${item.ch}"]`
+                        );
+                        const inp = document.querySelector(
+                            `#examMixedChapterList .exam-ch-count[data-sub="${item.sub}"][data-ch="${item.ch}"]`
+                        );
+                        if (chk) chk.checked = true;
+                        if (inp && item.count !== undefined) inp.value = item.count;
+                    });
+                    if (state.mixedTotal) {
+                        const t = document.getElementById('examMixedTotalQ');
+                        if (t) t.value = state.mixedTotal;
+                    }
+                }, 50);
+            }
+        }
+
+        function onExamSubjectChange() {
+            const sub = document.getElementById('examSubjectSelect').value;
+            const listEl = document.getElementById('examChapterList');
+            const infoEl = document.getElementById('examSubjectInfo');
+            listEl.innerHTML = '';
+
+            if (!sub || !demoDataIndex || !demoDataIndex.bySubject[sub]) {
+                listEl.innerHTML = '<p style="color:#94a3b8;font-size:0.9rem;text-align:center;padding:12px;">Select a subject first</p>';
+                if (infoEl) infoEl.textContent = '';
+                return;
+            }
+
+            const info = demoDataIndex.bySubject[sub];
+            if (infoEl) {
+                infoEl.textContent = `Total available: ${info.totalQuestions} questions · ${Object.keys(info.chapters).length} chapters`;
+                infoEl.style.color = '#34d399';
+            }
+
+            Object.entries(info.chapters).forEach(([ch, count]) => {
+                const row = document.createElement('div');
+                row.className = 'chapter-row';
+                row.innerHTML = `
+            <label>
+                <input type="checkbox" class="exam-ch-check" data-sub="${sub}" data-ch="${ch}" data-max="${count}">
+                Chapter ${ch} <span style="color:#94a3b8;">(${count} Q)</span>
+            </label>
+            <input type="number" class="exam-ch-count" data-sub="${sub}" data-ch="${ch}" data-max="${count}"
+                min="0" max="${count}" placeholder="—" title="Leave blank for auto">
+        `;
+                listEl.appendChild(row);
+            });
+
+            // Event listeners
+            const totalInput = document.getElementById('examSubjectTotalQ');
+            if (totalInput) {
+                totalInput.oninput = () => autoDistributeChapters('#examChapterList', 'examSubjectTotalQ');
+            }
+
+            // চেকবক্স টগল + চ্যাপ্টার সংখ্যা বদলালে Total আপডেট
+            listEl.querySelectorAll('.exam-ch-check').forEach(chk => {
+                chk.onchange = () => {
+                    const totalInput = document.getElementById('examSubjectTotalQ');
+                    const totalVal = totalInput ? parseInt(totalInput.value) || 0 : 0;
+
+                    if (totalVal > 0) {
+                        // Total আগে থেকে সেট করা থাকলে → আবার র‍্যান্ডম ডিস্ট্রিবিউট করো
+                        autoDistributeChapters('#examChapterList', 'examSubjectTotalQ');
+                    } else {
+                        // Total খালি থাকলে শুধু যোগফল দেখাও
+                        updateTotalFromChapters('#examChapterList', 'examSubjectTotalQ');
+                    }
+                };
+            });
+            listEl.querySelectorAll('.exam-ch-count').forEach(inp => {
+                inp.oninput = () => updateTotalFromChapters('#examChapterList', 'examSubjectTotalQ');
+            });
+        }
+
+        function renderMixedSubjects() {
+            const container = document.getElementById('examMixedSubjectList');
+            container.innerHTML = '';
+            if (!demoDataIndex) return;
+
+            Object.keys(demoDataIndex.bySubject).sort((a, b) => {
+                const order = Object.keys(SUBJECT_LABELS);
+                const ia = order.indexOf(a), ib = order.indexOf(b);
+                if (ia === -1 && ib === -1) return a.localeCompare(b);
+                if (ia === -1) return 1;
+                if (ib === -1) return -1;
+                return ia - ib;
+            }).forEach(sub => {
+                const label = SUBJECT_LABELS[sub] || sub;
+                const total = demoDataIndex.bySubject[sub].totalQuestions;
+                const lab = document.createElement('label');
+                lab.innerHTML = `<input type="checkbox" class="exam-mixed-sub" value="${sub}" onchange="onMixedSubjectChange()"> ${label} (${total}Q)`;
+                container.appendChild(lab);
+            });
+        }
+
+        function onMixedSubjectChange() {
+            const selected = [...document.querySelectorAll('.exam-mixed-sub:checked')].map(el => el.value);
+            const listEl = document.getElementById('examMixedChapterList');
+            listEl.innerHTML = '';
+
+            if (selected.length === 0) {
+                listEl.innerHTML = '<p style="color:#94a3b8;font-size:0.9rem;text-align:center;padding:12px;">Select subjects first</p>';
+                return;
+            }
+
+            selected.forEach(sub => {
+                const info = demoDataIndex.bySubject[sub];
+                if (!info) return;
+                const header = document.createElement('div');
+                header.style.cssText = 'font-weight:600;color:#93c5fd;padding:8px 6px 4px;font-size:0.9rem;';
+                header.textContent = (SUBJECT_LABELS[sub] || sub) + ` (${info.totalQuestions} Q)`;
+                listEl.appendChild(header);
+
+                Object.entries(info.chapters).forEach(([ch, count]) => {
+                    const row = document.createElement('div');
+                    row.className = 'chapter-row';
+                    row.innerHTML = `
+                <label>
+                    <input type="checkbox" class="exam-ch-check" data-sub="${sub}" data-ch="${ch}" data-max="${count}">
+                    Ch ${ch} <span style="color:#94a3b8;">(${count} Q)</span>
+                </label>
+                <input type="number" class="exam-ch-count" data-sub="${sub}" data-ch="${ch}" data-max="${count}"
+                    min="0" max="${count}" placeholder="—" title="Leave blank for auto">
+            `;
+                    listEl.appendChild(row);
+                });
+            });
+
+            const totalInput = document.getElementById('examMixedTotalQ');
+            if (totalInput) {
+                totalInput.oninput = () => autoDistributeChapters('#examMixedChapterList', 'examMixedTotalQ');
+            }
+
+            // চেকবক্স + চ্যাপ্টার ইনপুট থেকে Total আপডেট
+            listEl.querySelectorAll('.exam-ch-check').forEach(chk => {
+                chk.onchange = () => {
+                    const totalInput = document.getElementById('examMixedTotalQ');
+                    const totalVal = totalInput ? parseInt(totalInput.value) || 0 : 0;
+
+                    if (totalVal > 0) {
+                        // Total আগে থেকে সেট করা থাকলে → আবার র‍্যান্ডম ডিস্ট্রিবিউট করো
+                        autoDistributeChapters('#examMixedChapterList', 'examMixedTotalQ');
+                    } else {
+                        // Total খালি থাকলে শুধু যোগফল দেখাও
+                        updateTotalFromChapters('#examMixedChapterList', 'examMixedTotalQ');
+                    }
+                };
+            });
+            listEl.querySelectorAll('.exam-ch-count').forEach(inp => {
+                inp.oninput = () => updateTotalFromChapters('#examMixedChapterList', 'examMixedTotalQ');
+            });
+        }
+
+        // চ্যাপ্টার ইনপুট থেকে Total আপডেট করে
+        function updateTotalFromChapters(listSelector, totalInputId) {
+            const totalInput = document.getElementById(totalInputId);
+            if (!totalInput) return;
+
+            let sum = 0;
+            document.querySelectorAll(`${listSelector} .exam-ch-check:checked`).forEach(chk => {
+                const input = document.querySelector(
+                    `${listSelector} .exam-ch-count[data-sub="${chk.dataset.sub}"][data-ch="${chk.dataset.ch}"]`
+                );
+                const val = input && input.value !== '' ? parseInt(input.value, 10) : 0;
+                if (!isNaN(val) && val > 0) sum += val;
+            });
+
+            totalInput.value = sum > 0 ? sum : '';
+        }
+
+        function autoDistributeChapters(listSelector, totalInputId) {
+            const totalWanted = parseInt(document.getElementById(totalInputId).value) || 0;
+            const checks = document.querySelectorAll(`${listSelector} .exam-ch-check:checked`);
+            if (checks.length === 0 || totalWanted <= 0) return;
+
+            // available max per selected chapter
+            const items = [];
+            checks.forEach(chk => {
+                const max = parseInt(chk.dataset.max, 10) || 0;
+                const input = document.querySelector(
+                    `${listSelector} .exam-ch-count[data-sub="${chk.dataset.sub}"][data-ch="${chk.dataset.ch}"]`
+                );
+                items.push({ chk, input, max, assigned: 0 });
+            });
+
+            const totalAvailable = items.reduce((s, it) => s + it.max, 0);
+            if (totalWanted > totalAvailable) {
+                const statusEl = document.getElementById('examModalStatus');
+                if (statusEl) {
+                    statusEl.textContent = `⚠ Only ${totalAvailable} questions available in selected chapters. You asked for ${totalWanted}.`;
+                    statusEl.style.color = '#fbbf24';
+                }
+                // still distribute as much as possible
+            }
+
+            let remaining = Math.min(totalWanted, totalAvailable);
+
+            // Random proportional distribution
+            // First give a fair share, then sprinkle remaining randomly
+            items.forEach(it => {
+                const fair = Math.floor((it.max / totalAvailable) * remaining);
+                it.assigned = Math.min(fair, it.max);
+            });
+
+            let assignedSoFar = items.reduce((s, it) => s + it.assigned, 0);
+            remaining = Math.min(totalWanted, totalAvailable) - assignedSoFar;
+
+            // Sprinkle remaining randomly
+            while (remaining > 0) {
+                const candidates = items.filter(it => it.assigned < it.max);
+                if (candidates.length === 0) break;
+                const pick = candidates[Math.floor(Math.random() * candidates.length)];
+                pick.assigned++;
+                remaining--;
+            }
+
+            // Write to inputs
+            items.forEach(it => {
+                if (it.input) it.input.value = it.assigned > 0 ? it.assigned : '';
+            });
+
+            // Total সিঙ্ক রাখো
+            updateTotalFromChapters(listSelector, totalInputId);
         }
 
         function toggleDemoExamOptions() {
@@ -1648,23 +2352,26 @@
 
             chapterSelect.innerHTML = '<option value="">-- Select Chapter --</option>';
 
-            if (!subject || !demoChapterIndex || !demoChapterIndex[subject]) {
+            if (!subject || !demoDataIndex || !demoDataIndex.bySubject[subject]) {
                 if (chInfo) chInfo.textContent = '';
                 if (subInfo) subInfo.textContent = subject ? 'No chapters found for this subject' : '';
                 return;
             }
 
-            const chapters = demoChapterIndex[subject];
+            const info = demoDataIndex.bySubject[subject];
+            const chapters = Object.keys(info.chapters);
+
             chapters.forEach(ch => {
-                chapterSelect.innerHTML += `<option value="${ch}">Chapter ${ch}</option>`;
+                const qCount = info.chapters[ch];
+                chapterSelect.innerHTML += `<option value="${ch}">Chapter ${ch} (${qCount} Q)</option>`;
             });
 
             if (subInfo) {
-                subInfo.textContent = `Available Chapters: ${chapters.length} (Chapter ${chapters.join(', ')})`;
+                subInfo.textContent = `${SUBJECT_LABELS[subject] || subject}: ${info.totalQuestions} questions · ${chapters.length} chapters`;
                 subInfo.style.color = '#34d399';
             }
             if (chInfo) {
-                chInfo.textContent = `Select any chapter from this subject`;
+                chInfo.textContent = `Select a chapter (numbers show question count)`;
                 chInfo.style.color = '#94a3b8';
             }
         }
@@ -1691,9 +2398,9 @@
 
             try {
                 const records = await ensureQuestionsCache();
-                demoChapterIndex = buildDemoChapterIndex(records);
+                demoDataIndex = buildDemoDataIndex(records);
 
-                const subjectsWithData = Object.keys(demoChapterIndex).sort((a, b) => {
+                const subjectsWithData = Object.keys(demoDataIndex.bySubject).sort((a, b) => {
                     const order = Object.keys(SUBJECT_LABELS);
                     const ia = order.indexOf(a), ib = order.indexOf(b);
                     if (ia === -1 && ib === -1) return a.localeCompare(b);
@@ -1710,18 +2417,22 @@
 
                 subjectsWithData.forEach(sub => {
                     const label = SUBJECT_LABELS[sub] || sub;
-                    const count = demoChapterIndex[sub].length;
-                    subjectSelect.innerHTML += `<option value="${sub}">${label} (${count} chapters)</option>`;
+                    const info = demoDataIndex.bySubject[sub];
+                    const chCount = Object.keys(info.chapters).length;
+                    subjectSelect.innerHTML += `<option value="${sub}">${label} (${info.totalQuestions} Q · ${chCount} Ch)</option>`;
                 });
 
-                const summary = subjectsWithData.map(s => {
-                    const label = SUBJECT_LABELS[s] || s;
-                    return `${label}: Ch ${demoChapterIndex[s].join(', ')}`;
-                }).join(' · ');
-                statusEl.textContent = `✅ Available: ${subjectsWithData.length} subjects`;
+                // মোট প্রশ্ন + সংক্ষিপ্ত সামারি
+                statusEl.textContent = `✅ Total Questions: ${demoDataIndex.grandTotal}  |  Subjects: ${subjectsWithData.length}`;
                 statusEl.style.color = '#34d399';
+
                 if (subInfo) {
-                    subInfo.textContent = summary.length > 220 ? summary.slice(0, 220) + '…' : summary;
+                    const summary = subjectsWithData.map(s => {
+                        const label = SUBJECT_LABELS[s] || s;
+                        const info = demoDataIndex.bySubject[s];
+                        return `${label}: ${info.totalQuestions}Q`;
+                    }).join(' · ');
+                    subInfo.textContent = summary.length > 260 ? summary.slice(0, 260) + '…' : summary;
                     subInfo.style.color = '#94a3b8';
                 }
             } catch (err) {
@@ -1822,17 +2533,57 @@
         // ========== MAKE EXAM ==========
         let questionsCache = null; // cache the full questions.json
 
-        function openExamModal() {
-            document.getElementById('examModalStatus').textContent = '';
+        async function openExamModal() {
+            const statusEl = document.getElementById('examModalStatus');
+            statusEl.textContent = '';
+            statusEl.className = '';
             document.getElementById('examModal').style.display = 'flex';
-            // Auto-update total when inputs change
+
+            // Complete tab auto-total
             document.querySelectorAll('.exam-sub-input').forEach(inp => {
                 inp.oninput = updateExamTotal;
             });
             updateExamTotal();
+
+            // Load index for Subject / Mixed tabs
+            try {
+                const records = await ensureQuestionsCache();
+                if (!demoDataIndex) demoDataIndex = buildDemoDataIndex(records);
+
+                // Subject Wise dropdown
+                const subSelect = document.getElementById('examSubjectSelect');
+                subSelect.innerHTML = '<option value="">-- Select Subject --</option>';
+                Object.keys(demoDataIndex.bySubject).sort((a, b) => {
+                    const order = Object.keys(SUBJECT_LABELS);
+                    const ia = order.indexOf(a), ib = order.indexOf(b);
+                    if (ia === -1 && ib === -1) return a.localeCompare(b);
+                    if (ia === -1) return 1;
+                    if (ib === -1) return -1;
+                    return ia - ib;
+                }).forEach(sub => {
+                    const label = SUBJECT_LABELS[sub] || sub;
+                    const info = demoDataIndex.bySubject[sub];
+                    subSelect.innerHTML += `<option value="${sub}">${label} (${info.totalQuestions} Q)</option>`;
+                });
+
+                // Mixed subjects
+                renderMixedSubjects();
+                document.getElementById('examChapterList').innerHTML = '<p style="color:#94a3b8;font-size:0.9rem;text-align:center;padding:12px;">Select a subject first</p>';
+                document.getElementById('examMixedChapterList').innerHTML = '<p style="color:#94a3b8;font-size:0.9rem;text-align:center;padding:12px;">Select subjects first</p>';
+            } catch (err) {
+                console.error(err);
+                statusEl.textContent = 'Error loading data: ' + err.message;
+                statusEl.style.color = '#f87171';
+            }
+
+            // Restore previous selections
+            restoreExamModalState();
+
+            switchExamTab(currentExamTab || 'complete');
         }
 
         function closeExamModal() {
+            saveExamModalState();
             document.getElementById('examModal').style.display = 'none';
         }
 
@@ -1932,8 +2683,9 @@
         }
 
         async function generateExam() {
+            saveExamModalState();
             const statusEl = document.getElementById('examModalStatus');
-            // Mode ও Timer নেওয়া
+            statusEl.className = '';
             const modeRadio = document.querySelector('input[name="examMode"]:checked');
             examMode = modeRadio ? modeRadio.value : 'practice';
             const timerMin = parseInt(document.getElementById('examTimerMin').value) || 0;
@@ -1945,122 +2697,171 @@
             statusEl.textContent = 'Loading and selecting questions...';
             statusEl.style.color = '#94a3b8';
 
-            const subjectMap = {
-                physics1: parseInt(document.getElementById('exam_physics1').value) || 0,
-                physics2: parseInt(document.getElementById('exam_physics2').value) || 0,
-                chemistry1: parseInt(document.getElementById('exam_chemistry1').value) || 0,
-                chemistry2: parseInt(document.getElementById('exam_chemistry2').value) || 0,
-                biology1: parseInt(document.getElementById('exam_biology1').value) || 0,
-                biology2: parseInt(document.getElementById('exam_biology2').value) || 0,
-                english: parseInt(document.getElementById('exam_english').value) || 0,
-                gk: parseInt(document.getElementById('exam_gk').value) || 0
-            };
-
-            const totalRequested = Object.values(subjectMap).reduce((a, b) => a + b, 0);
-            if (totalRequested <= 0) {
-                statusEl.textContent = 'Please specify the number of questions for at least one subject!';
-                statusEl.style.color = '#f87171';
-                return;
-            }
+            marksPerQuestion = parseFloat(document.getElementById('examMarksPerQ').value) || 1;
+            negativeMark = parseFloat(document.getElementById('examNegativeMark').value) || 0;
+            if (marksPerQuestion < 0) marksPerQuestion = 1;
+            if (negativeMark < 0) negativeMark = 0;
+            lastExamScore = null;
+            localStorage.setItem('mcq_marks_per_q', String(marksPerQuestion));
+            localStorage.setItem('mcq_negative_mark', String(negativeMark));
 
             try {
                 const records = await ensureQuestionsCache();
+                if (!demoDataIndex) demoDataIndex = buildDemoDataIndex(records);
 
-                // Collect all blocks per subject
-                const blocksBySubject = {};
-                for (const sub of Object.keys(subjectMap)) {
-                    if (subjectMap[sub] <= 0) continue;
-                    blocksBySubject[sub] = [];
-                    const matching = records.filter(r => r.subject === sub);
-                    for (const rec of matching) {
-                        if (rec.questions) {
-                            const blocks = extractQuestionBlocks(rec.questions);
-                            blocksBySubject[sub].push(...blocks);
+                let selectedBlocks = [];
+                let summary = [];
+
+                // ========== Complete Syllabus (পুরনো লজিক) ==========
+                if (currentExamTab === 'complete') {
+                    const subjectMap = {
+                        physics1: parseInt(document.getElementById('exam_physics1').value) || 0,
+                        physics2: parseInt(document.getElementById('exam_physics2').value) || 0,
+                        chemistry1: parseInt(document.getElementById('exam_chemistry1').value) || 0,
+                        chemistry2: parseInt(document.getElementById('exam_chemistry2').value) || 0,
+                        biology1: parseInt(document.getElementById('exam_biology1').value) || 0,
+                        biology2: parseInt(document.getElementById('exam_biology2').value) || 0,
+                        english: parseInt(document.getElementById('exam_english').value) || 0,
+                        gk: parseInt(document.getElementById('exam_gk').value) || 0
+                    };
+                    const totalRequested = Object.values(subjectMap).reduce((a, b) => a + b, 0);
+                    if (totalRequested <= 0) {
+                        statusEl.textContent = 'Please specify the number of questions for at least one subject!';
+                        statusEl.style.color = '#f87171';
+                        return;
+                    }
+
+                    const blocksBySubject = {};
+                    for (const sub of Object.keys(subjectMap)) {
+                        if (subjectMap[sub] <= 0) continue;
+                        blocksBySubject[sub] = [];
+                        records.filter(r => r.subject === sub).forEach(rec => {
+                            if (rec.questions) blocksBySubject[sub].push(...extractQuestionBlocks(rec.questions));
+                        });
+                    }
+
+                    for (const [sub, count] of Object.entries(subjectMap)) {
+                        if (count <= 0) continue;
+                        const pool = blocksBySubject[sub] || [];
+                        if (pool.length === 0) {
+                            summary.push(`${sub}: 0 (No data)`);
+                            continue;
                         }
+                        const take = Math.min(count, pool.length);
+                        const shuffled = shuffleArray([...pool]);
+                        selectedBlocks.push(...shuffled.slice(0, take));
+                        summary.push(`${sub}: ${take}`);
                     }
                 }
 
-                // Sample randomly
-                const selectedBlocks = [];
-                const summary = [];
-                for (const [sub, count] of Object.entries(subjectMap)) {
-                    if (count <= 0) continue;
-                    const pool = blocksBySubject[sub] || [];
-                    if (pool.length === 0) {
-                        summary.push(`${sub}: 0 (No data available)`);
-                        continue;
+                // ========== Subject Wise / Mixed ==========
+                else {
+                    const listSelector = currentExamTab === 'subject' ? '#examChapterList' : '#examMixedChapterList';
+                    const totalInputId = currentExamTab === 'subject' ? 'examSubjectTotalQ' : 'examMixedTotalQ';
+                    const totalWanted = parseInt(document.getElementById(totalInputId)?.value) || 0;
+
+                    const checks = document.querySelectorAll(`${listSelector} .exam-ch-check:checked`);
+
+                    if (checks.length === 0) {
+                        statusEl.textContent = 'Please select at least one chapter!';
+                        statusEl.style.color = '#f87171';
+                        return;
                     }
-                    const take = Math.min(count, pool.length);
-                    const shuffled = shuffleArray([...pool]);
-                    selectedBlocks.push(...shuffled.slice(0, take));
-                    summary.push(`${sub}: ${take}`);
+
+                    // যদি Total দেওয়া থাকে → আগে অটো ডিস্ট্রিবিউট করো
+                    if (totalWanted > 0) {
+                        autoDistributeChapters(listSelector, totalInputId);
+                    }
+
+                    const requests = [];
+                    let hasOver = false;
+                    checks.forEach(chk => {
+                        const sub = chk.dataset.sub;
+                        const ch = chk.dataset.ch;
+                        const max = parseInt(chk.dataset.max, 10) || 0;
+                        const countInput = document.querySelector(
+                            `${listSelector} .exam-ch-count[data-sub="${sub}"][data-ch="${ch}"]`
+                        );
+                        let want = countInput && countInput.value !== '' ? parseInt(countInput.value, 10) : null;
+                        if (want !== null && (isNaN(want) || want < 0)) want = 0;
+                        if (want !== null && want > max) {
+                            hasOver = true;
+                            statusEl.textContent = `⚠ Chapter ${ch} (${SUBJECT_LABELS[sub] || sub}) has only ${max} questions, but you asked for ${want}.`;
+                            statusEl.className = 'warn';
+                            statusEl.style.color = '#fbbf24';
+                        }
+                        requests.push({ sub, ch, want, max });
+                    });
+
+                    if (hasOver) return;
+
+                    for (const req of requests) {
+                        const matching = records.filter(r =>
+                            r.subject === req.sub && String(r.chapter) === String(req.ch)
+                        );
+                        let pool = [];
+                        matching.forEach(rec => {
+                            if (rec.questions) pool.push(...extractQuestionBlocks(rec.questions));
+                        });
+                        pool = shuffleArray(pool);
+
+                        let take;
+                        if (req.want === null || req.want === undefined) {
+                            take = pool.length; // blank → all
+                        } else {
+                            take = Math.min(req.want, pool.length);
+                        }
+                        if (take <= 0) continue;
+                        selectedBlocks.push(...pool.slice(0, take));
+                        summary.push(`${req.sub}/Ch${req.ch}: ${take}`);
+                    }
                 }
 
                 if (selectedBlocks.length === 0) {
-                    statusEl.textContent = 'No questions found!';
+                    statusEl.textContent = 'No questions found for the selected options!';
                     statusEl.style.color = '#f87171';
                     return;
                 }
 
-                // Final shuffle of the whole set
+                // Final shuffle + renumber
                 shuffleArray(selectedBlocks);
-
-                // Renumber questions with new sequential serial (1, 2, 3...) so order is preserved & clean
                 const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
                 function toBn(n) {
                     return String(n).split('').map(d => bnDigits[parseInt(d)] || d).join('');
                 }
                 const renumberedBlocks = selectedBlocks.map((block, idx) => {
-                    const newNum = idx + 1;
-                    // Replace the leading question number (English or Bangla) with new serial
                     return block.replace(
                         /^(?:\*\*\s*)?(?:\d+|[০-৯]+)\s*[।\.]\s*/,
-                        `**${toBn(newNum)}। `
+                        `**${toBn(idx + 1)}। `
                     );
                 });
 
-                // Build markdown (add blank lines between)
                 const combinedMarkdown = renumberedBlocks.join('\n\n');
-
-                // Set to textarea & generate
                 document.getElementById('mdInput').value = combinedMarkdown;
                 localStorage.setItem('mcq_raw_questions', combinedMarkdown);
-                localStorage.setItem('mcq_is_exam', '1'); // flag for exam mode
+                localStorage.setItem('mcq_is_exam', '1');
 
                 closeExamModal();
 
                 currentSubjectId = null;
                 currentChapterId = null;
-                currentSessionLabel = 'Mixed Exam (' + selectedBlocks.length + ' Q)';
+                currentSessionLabel = (currentExamTab === 'complete' ? 'Complete Exam' :
+                    currentExamTab === 'subject' ? 'Subject Wise Exam' : 'Mixed Subject Exam') +
+                    ` (${selectedBlocks.length} Q)`;
                 window._keepSessionMeta = true;
                 window._pendingSetKey = 'exam_' + generateSimpleHash(combinedMarkdown);
 
                 parseAndGenerate();
-
-                // Timer শুরু করো (যদি সেট করা থাকে)
                 startTimerIfNeeded();
 
-                marksPerQuestion = parseFloat(document.getElementById('examMarksPerQ').value) || 1;
-                negativeMark = parseFloat(document.getElementById('examNegativeMark').value) || 0;
-                if (marksPerQuestion < 0) marksPerQuestion = 1;
-                if (negativeMark < 0) negativeMark = 0;
-                lastExamScore = null;
-
-                localStorage.setItem('mcq_marks_per_q', String(marksPerQuestion));
-                localStorage.setItem('mcq_negative_mark', String(negativeMark));
-
                 document.getElementById('examSubmitArea').style.display = 'flex';
-                // Exam mode হলে Submit দেখাও, practice হলে শুধু Export রাখতে চাইলে Submit hide করতে পারো
+                const submitBtn = document.querySelector('#examSubmitArea .btn-primary');
                 if (examMode !== 'exam') {
-                    // optional: submit button hide
-                    const submitBtn = document.querySelector('#examSubmitArea .btn-primary');
                     if (submitBtn) submitBtn.style.display = 'none';
                 } else {
-                    const submitBtn = document.querySelector('#examSubmitArea .btn-primary');
                     if (submitBtn) submitBtn.style.display = 'inline-block';
                 }
 
-                // Show success briefly
                 const parseStatus = document.getElementById('parseStatus');
                 parseStatus.style.display = 'block';
                 parseStatus.className = 'parse-status';
