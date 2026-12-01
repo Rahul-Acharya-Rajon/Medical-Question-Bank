@@ -7,10 +7,14 @@
     <title>Medical MCQ Solving - Rahul Acharya Rajon</title>
     <script>
         MathJax = {
+            loader: {
+                load: ['[tex]/mhchem']
+            },
             tex: {
                 inlineMath: [['$', '$'], ['\\(', '\\)']],
                 displayMath: [['$$', '$$'], ['\\[', '\\]']],
-                processEscapes: true
+                processEscapes: true,
+                packages: { '[+]': ['mhchem'] }
             },
             chtml: {
                 scale: 1,
@@ -25,7 +29,25 @@
             }
         };
     </script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+        onload="window.mathJaxScriptLoaded = true" onerror="window.mathJaxScriptFailed = true"></script>
+    <script>
+        window.mathJaxReady = new Promise(resolve => {
+            const script = document.getElementById('MathJax-script');
+            if (window.MathJax && MathJax.typesetPromise) {
+                resolve(true);
+            } else if (window.mathJaxScriptFailed) {
+                resolve(false);
+            } else if (window.mathJaxScriptLoaded) {
+                resolve(!!(window.MathJax && MathJax.typesetPromise));
+            } else if (!script) {
+                resolve(false);
+            } else {
+                script.addEventListener('load', () => resolve(true), { once: true });
+                script.addEventListener('error', () => resolve(false), { once: true });
+            }
+        });
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/typed.js@2.1.0/dist/typed.umd.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@100..800&family=Noto+Sans+Bengali:wght@100..900&display=swap');
@@ -520,7 +542,8 @@
             border-color: rgba(96, 165, 250, 0.55);
         }
 
-        .option.selected-correct {
+        .option.selected-correct,
+        .option.solution-correct {
             border-color: var(--correct);
             background: var(--correct-bg);
             color: #6ee7b7;
@@ -559,7 +582,8 @@
             transition: background 0.15s ease, box-shadow 0.15s ease;
         }
 
-        .selected-correct .option-label {
+        .selected-correct .option-label,
+        .solution-correct .option-label {
             background: var(--correct);
             color: white;
             box-shadow: 0 0 12px rgba(52, 211, 153, 0.5);
@@ -586,21 +610,30 @@
         }
 
         .feedback.correct {
-            overflow: auto;
+            overflow: visible;
             background: var(--correct-bg);
             border-left: 4px solid var(--correct);
         }
 
         .feedback.wrong {
-            overflow: auto;
+            overflow: visible;
             background: var(--wrong-bg);
             border-left: 4px solid var(--wrong);
+        }
+
+        .feedback.solution-explanation {
+            background: rgba(15, 23, 42, 0.75);
+            border-left: 4px solid #60a5fa;
         }
 
         .feedback-title {
             font-weight: 700;
             margin-bottom: 6px;
             font-size: 1.08rem;
+        }
+
+        .solution-explanation .feedback-title {
+            color: #93c5fd;
         }
 
         .feedback.correct .feedback-title {
@@ -699,6 +732,13 @@
             border-color: transparent;
             color: white;
             box-shadow: 0 6px 18px var(--primary-glow);
+        }
+
+        .solution-toggle.solutions-on {
+            background: linear-gradient(135deg, #059669, #10b981);
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
         }
 
         .tab-btn:active:not(.active) {
@@ -834,32 +874,40 @@
         /* ===== Custom Scrollbar ===== */
         html {
             scrollbar-width: thin;
-            scrollbar-color: #3b82f6 rgba(15, 23, 42, 0.4);
+            scrollbar-color: var(--scrollbar-thumb-color, #60a5fa) var(--scrollbar-track-color, rgba(15, 23, 42, 0.4));
         }
 
         ::-webkit-scrollbar {
-            width: 10px;
-            height: 10px;
+            width: var(--scrollbar-width, 10px);
+            height: var(--scrollbar-width, 10px);
         }
 
         ::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.5);
-            border-radius: 10px;
+            background: var(--scrollbar-track-color, rgba(15, 23, 42, 0.4));
+            border-radius: var(--scrollbar-radius, 10px);
         }
 
         ::-webkit-scrollbar-thumb {
-            background: linear-gradient(180deg, #60a5fa, #818cf8);
-            border-radius: 10px;
-            border: 2px solid rgba(15, 23, 42, 0.6);
+            background: var(--scrollbar-thumb-color, #60a5fa);
+            border-radius: var(--scrollbar-radius, 10px);
+            border: 2px solid var(--scrollbar-track-color, rgba(15, 23, 42, 0.4));
         }
 
-        .modal-box::-webkit-scrollbar {
-            width: 8px;
+        html.scrollbar-style-rounded {
+            --scrollbar-radius: 10px;
         }
 
-        .modal-box::-webkit-scrollbar-thumb {
-            background: linear-gradient(180deg, #60a5fa, #a78bfa);
-            border-radius: 8px;
+        html.scrollbar-style-pill {
+            --scrollbar-radius: 999px;
+        }
+
+        html.scrollbar-style-square {
+            --scrollbar-radius: 0;
+        }
+
+        html.scrollbar-style-square::-webkit-scrollbar-thumb,
+        html.scrollbar-style-square *::-webkit-scrollbar-thumb {
+            border-width: 0;
         }
 
         /* ===== Desktop-only hover effects (no sticky hover on phones) ===== */
@@ -1531,10 +1579,30 @@
         .explanation mjx-container {
             display: inline-block;
             max-width: 100%;
-            overflow-x: auto;
-            overflow-y: visible;
-            /* tical-align: middle; */
-            line-height: 1.4;
+            box-sizing: border-box;
+            overflow-x: auto !important;
+            overflow-y: hidden !important;
+            padding: 0.35em 0.1em;
+            margin: -0.35em -0.1em;
+            vertical-align: baseline;
+            overscroll-behavior-x: contain;
+        }
+
+        .q-text,
+        .option,
+        .feedback,
+        .explanation {
+            min-width: 0;
+            overflow-wrap: break-word;
+        }
+
+        .explanation {
+            white-space: pre-line;
+        }
+
+        mjx-container[display="true"] {
+            display: block;
+            margin: 0.6em 0;
         }
 
         /* option-এর ভিতরে math একটু ছোট করে সুন্দর দেখানোর জন্য */
@@ -1597,6 +1665,744 @@
 
         .option .math-frac {
             font-size: 0.92em;
+        }
+
+        /* ===== Responsive visual polish ===== */
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 20px;
+        }
+
+        body {
+            padding: clamp(14px, 2.4vw, 32px);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1080px;
+        }
+
+        header,
+        .input-section,
+        .question-card,
+        .modal-box {
+            border-color: rgba(148, 163, 184, 0.2);
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        header {
+            padding: clamp(26px, 4vw, 38px) 24px;
+            margin-bottom: 24px;
+        }
+
+        .input-section {
+            padding: clamp(20px, 3vw, 30px);
+        }
+
+        .input-section h2 {
+            letter-spacing: 0.01em;
+        }
+
+        .btn-row {
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+            gap: 12px;
+        }
+
+        .btn-row button {
+            min-height: 50px;
+            white-space: normal;
+        }
+
+        .score-bar {
+            gap: 12px;
+            margin: 22px 0;
+        }
+
+        .score-item {
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            background: rgba(15, 23, 42, 0.72);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-bar {
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .pagination-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px auto 28px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .pagination-bar button {
+            min-height: 44px;
+            padding: 10px 18px;
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            border-radius: 12px;
+            color: var(--text-primary);
+            background: rgba(15, 23, 42, 0.78);
+            cursor: pointer;
+        }
+
+        .pagination-bar button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .pagination-info {
+            min-width: min(100%, 220px);
+            font-size: 0.95rem;
+        }
+
+        .tab-btn,
+        .exam-tab-btn,
+        .review-btn {
+            min-height: 46px;
+        }
+
+        .question-card {
+            max-width: 1000px;
+            margin-right: auto;
+            margin-left: auto;
+            padding: clamp(22px, 3vw, 32px);
+            border-radius: 22px;
+        }
+
+        .q-number {
+            margin-bottom: 16px;
+            padding: 6px 16px;
+        }
+
+        .q-text {
+            max-width: 78ch;
+            font-size: clamp(1.08rem, 1.5vw, 1.22rem);
+            line-height: 1.8;
+        }
+
+        .options {
+            gap: 12px;
+        }
+
+        .option {
+            min-height: 56px;
+            align-items: center;
+            padding: 14px 18px;
+            position: relative;
+            border-color: rgba(148, 163, 184, 0.22);
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(2, 6, 23, 0.62));
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+            line-height: 1.65;
+        }
+
+        .option::before {
+            content: "";
+            position: absolute;
+            inset: 10px auto 10px 0;
+            width: 3px;
+            border-radius: 0 4px 4px 0;
+            background: transparent;
+            transition: background 0.18s ease;
+        }
+
+        .option>span:last-child {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .option-label {
+            min-width: 36px;
+            height: 36px;
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 11px;
+            background: linear-gradient(145deg, rgba(51, 65, 85, 0.95), rgba(30, 41, 59, 0.95));
+            font-size: 0.94rem;
+            letter-spacing: 0.02em;
+        }
+
+        .option.selected-correct,
+        .option.solution-correct {
+            border-color: rgba(52, 211, 153, 0.7);
+            background: linear-gradient(135deg, rgba(6, 78, 59, 0.74), rgba(6, 48, 47, 0.68));
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.12), inset 0 1px 0 rgba(167, 243, 208, 0.08);
+        }
+
+        .option.selected-correct::before,
+        .option.solution-correct::before {
+            background: var(--correct);
+        }
+
+        .option.selected-correct .option-label,
+        .option.solution-correct .option-label {
+            border-color: transparent;
+            border-radius: 10px;
+            background: linear-gradient(145deg, #34d399, #059669);
+            color: #042f2e;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.24);
+        }
+
+        .option.selected-wrong {
+            border-color: rgba(248, 113, 113, 0.72);
+            background: linear-gradient(135deg, rgba(127, 29, 29, 0.72), rgba(69, 10, 10, 0.66));
+            box-shadow: 0 8px 24px rgba(239, 68, 68, 0.12), inset 0 1px 0 rgba(254, 202, 202, 0.06);
+        }
+
+        .option.selected-wrong::before {
+            background: var(--wrong);
+        }
+
+        .option.selected-wrong .option-label {
+            border-color: transparent;
+            border-radius: 10px;
+            background: linear-gradient(145deg, #f87171, #dc2626);
+            color: #450a0a;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.22);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .option:hover:not(.disabled):not(.locked):not(.selected-correct):not(.selected-wrong):not(.solution-correct) {
+                transform: translateY(-2px);
+                border-color: rgba(96, 165, 250, 0.58);
+                background: linear-gradient(135deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.86));
+                box-shadow: 0 8px 22px rgba(2, 6, 23, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            }
+
+            .option:hover:not(.disabled):not(.locked):not(.selected-correct):not(.selected-wrong):not(.solution-correct)::before {
+                background: var(--primary);
+            }
+        }
+
+        #examModal .modal-box {
+            max-width: 640px;
+            border-radius: 26px;
+        }
+
+        #examModal .exam-tab-bar {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            padding: 6px;
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 16px;
+            background: rgba(2, 6, 23, 0.32);
+        }
+
+        #examModal .exam-tab-btn {
+            min-height: 46px;
+            padding: 9px 10px;
+            line-height: 1.3;
+        }
+
+        #examModal .chapter-check-list {
+            padding: 8px;
+            border-color: rgba(148, 163, 184, 0.22);
+            border-radius: 16px;
+        }
+
+        #examModal .chapter-row {
+            min-height: 48px;
+            padding: 8px 10px;
+            border-radius: 10px;
+        }
+
+        #examModal .subject-check-list label {
+            min-height: 42px;
+            padding: 8px 14px;
+        }
+
+        #examModal input[type="checkbox"],
+        #examModal input[type="radio"] {
+            accent-color: var(--primary);
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        textarea:focus-visible,
+        select:focus-visible,
+        .option:focus-visible {
+            outline: 3px solid var(--primary);
+            outline-offset: 3px;
+        }
+
+        .option:focus-visible {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--primary-glow);
+        }
+
+        @media (min-width: 1100px) {
+            .question-card {
+                padding: 32px 36px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 12px;
+                background-attachment: scroll;
+            }
+
+            header {
+                padding: 24px 16px;
+                margin-bottom: 18px;
+            }
+
+            header h1 {
+                line-height: 1.35;
+            }
+
+            .input-section {
+                padding: 18px 16px;
+                margin-bottom: 18px;
+            }
+
+            .btn-row {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .btn-row button {
+                min-height: 52px;
+                padding: 10px 8px;
+                font-size: 0.9rem;
+                line-height: 1.35;
+            }
+
+            .score-bar {
+                gap: 8px;
+                margin: 16px 0;
+            }
+
+            .score-item {
+                flex: 1 1 calc(50% - 8px);
+                min-width: 0;
+                padding: 10px 12px;
+                text-align: center;
+            }
+
+            .tab-bar {
+                gap: 8px;
+                margin-bottom: 18px;
+            }
+
+            .tab-btn {
+                flex: 1 1 calc(50% - 8px);
+                min-height: 48px;
+                padding: 10px 8px;
+                line-height: 1.3;
+            }
+
+            .question-card {
+                padding: 20px 16px;
+                margin-bottom: 14px;
+                border-radius: 18px;
+            }
+
+            .q-text {
+                font-size: 1.08rem;
+                line-height: 1.75;
+            }
+
+            .option {
+                min-height: 56px;
+                padding: 12px 13px;
+                gap: 11px;
+            }
+
+            #examModal .modal-box {
+                width: 100%;
+                max-height: 92vh;
+                padding: 22px 16px;
+                border-radius: 20px;
+            }
+
+            #examModal .exam-tab-btn {
+                padding: 9px 5px;
+                font-size: 0.82rem;
+            }
+
+            #examModal .chapter-row {
+                gap: 6px;
+                padding: 8px 4px;
+            }
+
+            #examModal .chapter-row input[type="number"] {
+                width: 76px;
+                min-height: 42px;
+            }
+
+            .modal-actions {
+                gap: 8px;
+                margin-top: 18px;
+            }
+
+            .modal-actions button {
+                min-height: 48px;
+                padding: 10px 12px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            body {
+                padding: 9px;
+            }
+
+            .btn-row {
+                grid-template-columns: 1fr;
+            }
+
+            .tab-btn {
+                flex-basis: calc(50% - 8px);
+                padding: 9px 6px;
+                font-size: 0.84rem;
+            }
+
+            #examModal .exam-tab-bar {
+                gap: 4px;
+                padding: 4px;
+            }
+
+            #examModal .exam-tab-btn {
+                font-size: 0.76rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        body {
+            isolation: isolate;
+            color: var(--ui-font-color, var(--text));
+        }
+
+        .q-text {
+            color: var(--ui-font-color, #f8fafc);
+        }
+
+        .option:not(.selected-correct):not(.solution-correct):not(.selected-wrong) {
+            color: var(--ui-font-color, #e2e8f0);
+        }
+
+        .explanation {
+            color: var(--ui-font-color, #cbd5e1);
+        }
+
+        .q-number {
+            background: linear-gradient(135deg,
+                    rgba(59, 130, 246, var(--question-badge-alpha, 1)),
+                    rgba(139, 92, 246, var(--question-badge-alpha, 1)));
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            opacity: var(--wallpaper-opacity, 0);
+            background-image: var(--wallpaper-image, none);
+            background-size: 220% 220%;
+            background-position: 0% 50%;
+            transition: opacity 0.5s ease;
+        }
+
+        body.has-live-wallpaper::before {
+            animation: liveWallpaperShift 32s ease-in-out infinite alternate;
+        }
+
+        @keyframes liveWallpaperShift {
+            from {
+                background-position: 0% 50%;
+            }
+
+            to {
+                background-position: 100% 50%;
+            }
+        }
+
+        .appearance-panel {
+            width: min(100%, 860px);
+            max-width: 860px;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            padding: clamp(20px, 3vw, 30px);
+        }
+
+        .appearance-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .appearance-heading h2 {
+            margin: 0 0 4px;
+        }
+
+        .appearance-heading p,
+        .settings-help {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .appearance-close {
+            min-width: 44px;
+            min-height: 44px;
+            padding: 8px;
+            line-height: 1;
+        }
+
+        .appearance-content {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: 2px 4px 2px 2px;
+        }
+
+        .settings-group {
+            min-width: 0;
+            padding: 16px;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 18px;
+            background: rgba(2, 6, 23, 0.32);
+        }
+
+        .settings-group.wallpaper-group {
+            grid-column: 1 / -1;
+        }
+
+        .settings-group h3 {
+            margin-bottom: 12px;
+            color: #e2e8f0;
+            font-size: 1rem;
+        }
+
+        .wallpaper-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+            gap: 9px;
+            margin-top: 12px;
+        }
+
+        .wallpaper-option {
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-start;
+            min-height: 62px;
+            padding: 9px 10px;
+            border: 1px solid rgba(226, 232, 240, 0.24);
+            border-radius: 13px;
+            background-color: #0f172a;
+            background-image: var(--wallpaper-preview);
+            background-size: cover;
+            color: #fff;
+            font-size: 0.84rem;
+            line-height: 1.2;
+            text-align: left;
+            text-shadow: 0 1px 5px rgba(0, 0, 0, 0.8);
+            box-shadow: inset 0 0 0 100px rgba(2, 6, 23, 0.14);
+        }
+
+        .wallpaper-option[aria-pressed="true"] {
+            outline: 2px solid #e0e7ff;
+            outline-offset: 2px;
+            border-color: transparent;
+        }
+
+        .settings-field {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 8px 12px;
+            margin-top: 12px;
+        }
+
+        .settings-field label {
+            color: #cbd5e1;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .settings-field output {
+            min-width: 48px;
+            color: #bfdbfe;
+            font-size: 0.84rem;
+            text-align: right;
+        }
+
+        .settings-field input[type="range"] {
+            grid-column: 1 / -1;
+            width: 100%;
+            accent-color: var(--primary);
+        }
+
+        .settings-field input[type="color"] {
+            width: 52px;
+            height: 40px;
+            padding: 3px;
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            background: rgba(2, 6, 23, 0.7);
+            cursor: pointer;
+        }
+
+        .settings-field select {
+            width: min(190px, 42vw);
+            min-width: 0;
+            padding: 9px 10px;
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            color: var(--text);
+            background: rgba(2, 6, 23, 0.7);
+        }
+
+        button,
+        input[type="button"],
+        input[type="submit"],
+        .theme-btn,
+        .btn-primary,
+        .btn-secondary,
+        .tab-btn,
+        .review-btn,
+        .exam-tab-btn,
+        .wallpaper-option,
+        .pagination-bar button,
+        .appearance-actions button {
+            font-family: var(--button-font-family, inherit);
+        }
+
+        header>h1 {
+            font-family: var(--heading-font-family, inherit);
+        }
+
+        .q-text {
+            font-family: var(--question-font-family, inherit);
+        }
+
+        .option {
+            font-family: var(--option-font-family, inherit);
+        }
+
+        .feedback,
+        .feedback .explanation {
+            font-family: var(--feedback-font-family, inherit);
+        }
+
+        .appearance-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(148, 163, 184, 0.16);
+        }
+
+        .appearance-actions button {
+            min-height: 46px;
+        }
+
+        @media (max-width: 640px) {
+            .appearance-panel {
+                max-height: 92vh;
+                gap: 12px;
+                padding: 18px 14px;
+                border-radius: 20px;
+            }
+
+            .appearance-content {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                padding-right: 2px;
+            }
+
+            .settings-group.wallpaper-group {
+                grid-column: auto;
+            }
+
+            .settings-group {
+                padding: 13px;
+                border-radius: 15px;
+            }
+
+            .wallpaper-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+
+            .wallpaper-option {
+                min-height: 56px;
+            }
+        }
+
+        .explanation {
+            white-space: normal;
+        }
+
+        .q-text strong,
+        .option strong,
+        .explanation strong {
+            color: #f8fafc;
+            font-weight: 700;
+        }
+
+        .q-text em,
+        .option em,
+        .explanation em {
+            font-style: italic;
+        }
+
+        .q-text code,
+        .option code,
+        .explanation code {
+            font-family: ui-monospace, monospace;
+            background: rgba(59, 130, 246, 0.15);
+            padding: 1px 6px;
+            border-radius: 6px;
+            color: #93c5fd;
+        }
+
+        /* ===== Markdown render fix ===== */
+        .explanation {
+            white-space: normal;
+        }
+
+        .q-text strong,
+        .option strong,
+        .explanation strong {
+            color: #f8fafc;
+            font-weight: 700;
+        }
+
+        .q-text em,
+        .option em,
+        .explanation em {
+            font-style: italic;
+        }
+
+        .q-text code,
+        .option code,
+        .explanation code {
+            font-family: ui-monospace, monospace;
+            background: rgba(59, 130, 246, 0.15);
+            padding: 1px 6px;
+            border-radius: 6px;
+            color: #93c5fd;
         }
     </style>
 </head>
@@ -1808,6 +2614,8 @@
                 <button class="theme-btn active" data-theme="normal" onclick="setTheme('normal')">🌓 Normal</button>
                 <button class="theme-btn" data-theme="male" onclick="setTheme('male')">👨 Male</button>
                 <button class="theme-btn" data-theme="female" onclick="setTheme('female')">👩 Female</button>
+                <button class="theme-btn settings-open-btn" type="button" aria-haspopup="dialog"
+                    onclick="openAppearanceSettings()">⚙️ Settings</button>
             </div>
         </header>
 
@@ -1860,6 +2668,8 @@
             <button class="tab-btn" onclick="showTab('wrong')">Wrong Answers (<span
                     id="wrongTabCount">0</span>)</button>
             <button class="tab-btn" onclick="showTab('review')">Review (<span id="reviewTabCount">0</span>)</button>
+            <button class="tab-btn solution-toggle" id="solutionsToggle" type="button" aria-pressed="false"
+                onclick="toggleSolutions()">💡 Solutions: Off</button>
         </div>
 
         <div id="quiz-container">
@@ -1868,6 +2678,12 @@
                 Practicing
             </div>
         </div>
+
+        <nav class="pagination-bar" id="questionPagination" aria-label="Question pages" style="display:none;">
+            <button type="button" id="previousQuestionPage" onclick="changeQuestionPage(-1)">← Previous</button>
+            <span class="pagination-info" id="questionPageInfo" aria-live="polite"></span>
+            <button type="button" id="nextQuestionPage" onclick="changeQuestionPage(1)">Next →</button>
+        </nav>
 
         <div id="examSubmitArea"
             style="display:none; text-align:center; margin:18px 0; gap:12px; flex-wrap:wrap; justify-content:center;">
@@ -1885,6 +2701,161 @@
         <footer>
             Medical MCQ Solving &copy; (2021 - 2026) Rahul Acharya Rajon • All Rights Reserved
         </footer>
+    </div>
+
+    <div id="appearanceModal" class="modal-overlay" style="display:none;" onclick="closeAppearanceSettings(event)">
+        <section class="modal-box appearance-panel" role="dialog" aria-modal="true" aria-labelledby="appearanceTitle"
+            aria-describedby="appearanceDescription">
+            <div class="appearance-heading">
+                <div>
+                    <h2 id="appearanceTitle">⚙️ Appearance Settings</h2>
+                    <p id="appearanceDescription">Personalize your study space. Changes save automatically.</p>
+                </div>
+                <button class="btn-secondary appearance-close" type="button" aria-label="Close settings"
+                    onclick="closeAppearanceSettings()">✕</button>
+            </div>
+
+            <div class="appearance-content">
+                <section class="settings-group wallpaper-group" aria-labelledby="wallpaperTitle">
+                    <h3 id="wallpaperTitle">Background & Live Wallpapers</h3>
+                    <p class="settings-help">Choose the original theme, a custom color, or one of 25 animated gradients.
+                    </p>
+                    <div class="settings-field">
+                        <label for="appearanceBackgroundColor">Custom background color</label>
+                        <input id="appearanceBackgroundColor" type="color" value="#0b1220">
+                    </div>
+                    <div class="settings-field">
+                        <label for="appearanceBackgroundOpacity">Background overlay</label>
+                        <output id="appearanceBackgroundOpacityValue" for="appearanceBackgroundOpacity">80%</output>
+                        <input id="appearanceBackgroundOpacity" type="range" min="0" max="100" step="1" value="80">
+                    </div>
+                    <div id="wallpaperGrid" class="wallpaper-grid" aria-label="Live wallpaper choices"></div>
+                </section>
+
+                <section class="settings-group" aria-labelledby="textSettingsTitle">
+                    <h3 id="textSettingsTitle">Text</h3>
+                    <div class="settings-field">
+                        <label for="appearanceFontColor">Font color</label>
+                        <input id="appearanceFontColor" type="color" value="#f1f5f9">
+                    </div>
+                    <div class="settings-field">
+                        <label for="appearanceFontSize">Font size</label>
+                        <output id="appearanceFontSizeValue" for="appearanceFontSize">16 px</output>
+                        <input id="appearanceFontSize" type="range" min="14" max="22" step="1" value="16">
+                    </div>
+                </section>
+
+                <section class="settings-group" aria-labelledby="fontFamilySettingsTitle">
+                    <h3 id="fontFamilySettingsTitle">Font families</h3>
+                    <p class="settings-help">Choose a font independently for each part of the website.</p>
+                    <div class="settings-field">
+                        <label for="appearanceButtonFont">Website buttons</label>
+                        <select id="appearanceButtonFont">
+                            <option value="default">Default</option>
+                            <option value="anek">Anek Bangla</option>
+                            <option value="noto">Noto Sans Bengali</option>
+                            <option value="system">System sans</option>
+                            <option value="serif">Serif</option>
+                            <option value="mono">Monospace</option>
+                        </select>
+                    </div>
+                    <div class="settings-field">
+                        <label for="appearanceQuestionFont">MCQ question</label>
+                        <select id="appearanceQuestionFont">
+                            <option value="default">Default</option>
+                            <option value="anek">Anek Bangla</option>
+                            <option value="noto">Noto Sans Bengali</option>
+                            <option value="system">System sans</option>
+                            <option value="serif">Serif</option>
+                            <option value="mono">Monospace</option>
+                        </select>
+                    </div>
+                    <div class="settings-field">
+                        <label for="appearanceOptionFont">MCQ options</label>
+                        <select id="appearanceOptionFont">
+                            <option value="default">Default</option>
+                            <option value="anek">Anek Bangla</option>
+                            <option value="noto">Noto Sans Bengali</option>
+                            <option value="system">System sans</option>
+                            <option value="serif">Serif</option>
+                            <option value="mono">Monospace</option>
+                        </select>
+                    </div>
+                    <div class="settings-field">
+                        <label for="appearanceFeedbackFont">MCQ feedback</label>
+                        <select id="appearanceFeedbackFont">
+                            <option value="default">Default</option>
+                            <option value="anek">Anek Bangla</option>
+                            <option value="noto">Noto Sans Bengali</option>
+                            <option value="system">System sans</option>
+                            <option value="serif">Serif</option>
+                            <option value="mono">Monospace</option>
+                        </select>
+                    </div>
+                    <div class="settings-field">
+                        <label for="appearanceHeadingFont">Main heading</label>
+                        <select id="appearanceHeadingFont">
+                            <option value="default">Default</option>
+                            <option value="anek">Anek Bangla</option>
+                            <option value="noto">Noto Sans Bengali</option>
+                            <option value="system">System sans</option>
+                            <option value="serif">Serif</option>
+                            <option value="mono">Monospace</option>
+                        </select>
+                    </div>
+                </section>
+
+                <section class="settings-group" aria-labelledby="surfaceSettingsTitle">
+                    <h3 id="surfaceSettingsTitle">Cards & Question Numbers</h3>
+                    <div class="settings-field">
+                        <label for="appearanceSurfaceColor">Card background color</label>
+                        <input id="appearanceSurfaceColor" type="color" value="#0f172a">
+                    </div>
+                    <div class="settings-field">
+                        <label for="appearanceSurfaceOpacity">Card transparency</label>
+                        <output id="appearanceSurfaceOpacityValue" for="appearanceSurfaceOpacity">55%</output>
+                        <input id="appearanceSurfaceOpacity" type="range" min="15" max="95" step="1" value="55">
+                    </div>
+                    <div class="settings-field">
+                        <label for="appearanceNumberOpacity">Question number transparency</label>
+                        <output id="appearanceNumberOpacityValue" for="appearanceNumberOpacity">100%</output>
+                        <input id="appearanceNumberOpacity" type="range" min="10" max="100" step="1" value="100">
+                    </div>
+                </section>
+
+                <section class="settings-group" aria-labelledby="scrollbarSettingsTitle">
+                    <h3 id="scrollbarSettingsTitle">Scrollbar</h3>
+                    <p class="settings-help">Custom width applies to Chrome and Edge; Firefox supports thin or auto
+                        widths.</p>
+                    <div class="settings-field">
+                        <label for="appearanceScrollbarThumbColor">Thumb color</label>
+                        <input id="appearanceScrollbarThumbColor" type="color" value="#60a5fa">
+                    </div>
+                    <div class="settings-field">
+                        <label for="appearanceScrollbarTrackColor">Track color</label>
+                        <input id="appearanceScrollbarTrackColor" type="color" value="#0f172a">
+                    </div>
+                    <div class="settings-field">
+                        <label for="appearanceScrollbarWidth">Width</label>
+                        <output id="appearanceScrollbarWidthValue" for="appearanceScrollbarWidth">10 px</output>
+                        <input id="appearanceScrollbarWidth" type="range" min="4" max="20" step="1" value="10">
+                    </div>
+                    <div class="settings-field">
+                        <label for="appearanceScrollbarStyle">Style</label>
+                        <select id="appearanceScrollbarStyle">
+                            <option value="rounded">Rounded</option>
+                            <option value="pill">Pill</option>
+                            <option value="square">Square</option>
+                        </select>
+                    </div>
+                </section>
+            </div>
+
+            <div class="appearance-actions">
+                <button class="btn-secondary" type="button" onclick="resetAppearanceSettings()">↺ Default</button>
+                <button class="btn-primary" type="button" onclick="closeAppearanceSettings()">Done</button>
+            </div>
+        </section>
     </div>
 
     <script>
@@ -2760,7 +3731,7 @@
             text = text.replace(/((?:\*\*)?ব্যাখ্যা[^\n]{0,250}?)\s*((?:\*\*)?(?:\d+|[০-৯]+)\s*[।\.])/gi, '$1\n\n$2');
             text = text.replace(/([^\n])(\*\*(?:\d+|[০-৯]+)\s*[।\.])/g, '$1\n\n$2');
 
-            const qStartRegex = /(?:^|\n)\s*(?:\*\*\s*)?((?:\d{1,4}|[০-৯]{1,4}))\s*[।\.]\s*/gm;
+            const qStartRegex = /(?:^|\n)\s*(?:\*\*\s*)?((?:\d+|[০-৯]+))\s*[।\.]\s*/gm;
             const starts = [];
             let match;
             while ((match = qStartRegex.exec(text)) !== null) {
@@ -3043,215 +4014,48 @@
             return parseInt(enStr, 10) || 0;
         }
 
-        // \frac{\text{...}}{\text{...}} → HTML fraction (বাংলা ঠিক রাখার জন্য)
-        // সব \text{বাংলা} এবং text-fraction কে HTML/প্লেইন টেক্সটে কনভার্ট করে
-        function convertTextFractions(text) {
-            if (!text) return text;
-
-            // প্রতিটা $...$ ব্লক আলাদা করে প্রসেস করি
-            return text.replace(/\$([^$]+)\$/g, (match, content) => {
-                const hasBengali = /[\u0980-\u09FF]/.test(content);
-
-                // বাংলা নেই → MathJax-এর জন্য যেমন আছে তেমন রাখি
-                if (!hasBengali) {
-                    return match; // $...$ অপরিবর্তিত
-                }
-
-                // ---------- বাংলা আছে → ক্লিন করি ----------
-                let cleaned = content;
-
-                // \frac{\text{A}}{\text{B}} → HTML fraction
-                cleaned = cleaned.replace(
-                    /\\frac\s*\{\s*\\text\s*\{([^}]*)\}\s*\}\s*\{\s*\\text\s*\{([^}]*)\}\s*\}/gi,
-                    (_, num, den) =>
-                        `<span class="math-frac"><span class="num">${num.trim()}</span><span class="den">${den.trim()}</span></span>`
-                );
-
-                // \frac{A}{B} → HTML fraction
-                cleaned = cleaned.replace(
-                    /\\frac\s*\{([^}]*)\}\s*\{([^}]*)\}/gi,
-                    (_, num, den) =>
-                        `<span class="math-frac"><span class="num">${num.trim()}</span><span class="den">${den.trim()}</span></span>`
-                );
-
-                // \text{...} সরাই
-                cleaned = cleaned.replace(/\\text\s*\{([^}]*)\}/gi, '$1');
-
-                // সাধারণ সিম্বল
-                cleaned = cleaned
-                    .replace(/\\times/g, ' × ')
-                    .replace(/\\div/g, ' ÷ ')
-                    .replace(/\\pm/g, ' ± ')
-                    .replace(/\\cdot/g, ' · ')
-                    .replace(/\\left/g, '')
-                    .replace(/\\right/g, '')
-                    .replace(/\\,/g, ' ')
-                    .replace(/\\\s/g, ' ');
-
-                return cleaned.trim();
+        function normalizeEscapedMathDelimiters(text) {
+            return String(text).replace(/\\\$([^$]*?)\\\$/g, (match, expression) => {
+                return /\\[a-zA-Z]+|[_^{}]/.test(expression) ? `$${expression}$` : match;
             });
         }
 
+        function preserveMathMarkup(text) {
+            return text == null ? text : renderMd(normalizeEscapedMathDelimiters(text));
+        }
+
         function cleanExplanation(text) {
-            if (!text) return text;
+            if (text == null) return text;
+            let normalized = normalizeEscapedMathDelimiters(text).replace(/\r\n?/g, '\n');
+            let inlineStart = -1;
+            let displayStart = -1;
+            let inDisplayMath = false;
 
-            // বাংলা না থাকলে হালকা
-            if (!/[\u0980-\u09FF]/.test(text)) {
-                return text
-                    .replace(/\\text\s*\{([^}]*)\}/gi, '$1')
-                    .replace(/\\pm/g, ' ± ')
-                    .replace(/\\times/g, ' × ');
+            // Imported explanations occasionally omit a closing math delimiter.
+            for (let index = 0; index < normalized.length; index++) {
+                if (normalized[index] !== '$') continue;
+                let backslashes = 0;
+                for (let cursor = index - 1; cursor >= 0 && normalized[cursor] === '\\'; cursor--) {
+                    backslashes++;
+                }
+                if (backslashes % 2 === 1) continue;
+
+                if (normalized[index + 1] === '$') {
+                    inDisplayMath = !inDisplayMath;
+                    displayStart = inDisplayMath ? index : -1;
+                    index++;
+                } else if (!inDisplayMath) {
+                    inlineStart = inlineStart === -1 ? index : -1;
+                }
             }
 
-            // ---------- বাংলা আছে → জোরালো ক্লিন ----------
-            let cleaned = text;
-
-            // সব $...$ ব্লক
-            cleaned = cleaned.replace(/\$([^$]+)\$/g, (match, content) => {
-                let c = content.trim();
-
-                // fraction → HTML
-                c = c.replace(
-                    /\\frac\s*\{\s*\\text\s*\{([^}]*)\}\s*\}\s*\{\s*\\text\s*\{([^}]*)\}\s*\}/gi,
-                    (_, n, d) => `<span class="math-frac"><span class="num">${n.trim()}</span><span class="den">${d.trim()}</span></span>`
-                );
-                c = c.replace(
-                    /\\frac\s*\{([^}]*)\}\s*\{([^}]*)\}/gi,
-                    (_, n, d) => `<span class="math-frac"><span class="num">${n.trim()}</span><span class="den">${d.trim()}</span></span>`
-                );
-
-                // vector & hat
-                c = c
-                    .replace(/\\vec\s*\{([^}]*)\}/gi, '→$1')      // \vec{A} → →A
-                    .replace(/\\hat\s*\{([^}]*)\}/gi, '$1̂')      // \hat{i} → î
-                    .replace(/\\vec\s*([A-Za-z])/gi, '→$1')
-                    .replace(/\\hat\s*([A-Za-z])/gi, '$1̂');
-
-                // অন্যান্য
-                c = c
-                    .replace(/\\text\s*\{([^}]*)\}/gi, '$1')
-                    .replace(/\\Delta/g, 'Δ')
-                    .replace(/\\delta/g, 'δ')
-                    .replace(/\\therefore/g, '∴')
-                    .replace(/\\because/g, '∵')
-                    .replace(/\\times/g, ' × ')
-                    .replace(/\\div/g, ' ÷ ')
-                    .replace(/\\pm/g, ' ± ')
-                    .replace(/\\cdot/g, ' · ')
-                    .replace(/\\pi/g, 'π')
-                    .replace(/\\%/g, '%')
-                    .replace(/\\circ/g, '°')
-                    .replace(/\\left/g, '')
-                    .replace(/\\right/g, '')
-                    .replace(/\\,/g, ' ')
-                    .replace(/\\\s/g, ' ')
-                    .replace(/\{/g, '')
-                    .replace(/\}/g, '')
-                    .replace(/\s+/g, ' ')
-                    .trim();
-
-                return c;
-            });
-
-            // $ এর বাইরে থাকা command
-            cleaned = cleaned
-                .replace(/\\vec\s*\{([^}]*)\}/gi, '→$1')
-                .replace(/\\hat\s*\{([^}]*)\}/gi, '$1̂')
-                .replace(/\\vec\s*([A-Za-z])/gi, '→$1')
-                .replace(/\\hat\s*([A-Za-z])/gi, '$1̂')
-                .replace(/\\text\s*\{([^}]*)\}/gi, '$1')
-                .replace(/\\Delta/g, 'Δ')
-                .replace(/\\therefore/g, '∴')
-                .replace(/\\times/g, ' × ')
-                .replace(/\\pm/g, ' ± ')
-                .replace(/\\pi/g, 'π')
-                .replace(/\\frac/g, '')
-                .replace(/\{/g, '')
-                .replace(/\}/g, '')
-                .replace(/\s+/g, ' ')
-                .trim();
-
-            return cleaned;
-        } function cleanExplanation(text) {
-            if (!text) return text;
-
-            // বাংলা না থাকলে হালকা
-            if (!/[\u0980-\u09FF]/.test(text)) {
-                return text
-                    .replace(/\\text\s*\{([^}]*)\}/gi, '$1')
-                    .replace(/\\pm/g, ' ± ')
-                    .replace(/\\times/g, ' × ');
+            if (displayStart !== -1 && /\\[a-zA-Z]+|[_^{}]/.test(normalized.slice(displayStart + 2))) {
+                normalized += '$$';
+            } else if (inlineStart !== -1 && /\\[a-zA-Z]+|[_^{}]/.test(normalized.slice(inlineStart + 1))) {
+                normalized += '$';
             }
 
-            // ---------- বাংলা আছে → জোরালো ক্লিন ----------
-            let cleaned = text;
-
-            // সব $...$ ব্লক
-            cleaned = cleaned.replace(/\$([^$]+)\$/g, (match, content) => {
-                let c = content.trim();
-
-                // fraction → HTML
-                c = c.replace(
-                    /\\frac\s*\{\s*\\text\s*\{([^}]*)\}\s*\}\s*\{\s*\\text\s*\{([^}]*)\}\s*\}/gi,
-                    (_, n, d) => `<span class="math-frac"><span class="num">${n.trim()}</span><span class="den">${d.trim()}</span></span>`
-                );
-                c = c.replace(
-                    /\\frac\s*\{([^}]*)\}\s*\{([^}]*)\}/gi,
-                    (_, n, d) => `<span class="math-frac"><span class="num">${n.trim()}</span><span class="den">${d.trim()}</span></span>`
-                );
-
-                // vector & hat
-                c = c
-                    .replace(/\\vec\s*\{([^}]*)\}/gi, '→$1')      // \vec{A} → →A
-                    .replace(/\\hat\s*\{([^}]*)\}/gi, '$1̂')      // \hat{i} → î
-                    .replace(/\\vec\s*([A-Za-z])/gi, '→$1')
-                    .replace(/\\hat\s*([A-Za-z])/gi, '$1̂');
-
-                // অন্যান্য
-                c = c
-                    .replace(/\\text\s*\{([^}]*)\}/gi, '$1')
-                    .replace(/\\Delta/g, 'Δ')
-                    .replace(/\\delta/g, 'δ')
-                    .replace(/\\therefore/g, '∴')
-                    .replace(/\\because/g, '∵')
-                    .replace(/\\times/g, ' × ')
-                    .replace(/\\div/g, ' ÷ ')
-                    .replace(/\\pm/g, ' ± ')
-                    .replace(/\\cdot/g, ' · ')
-                    .replace(/\\pi/g, 'π')
-                    .replace(/\\%/g, '%')
-                    .replace(/\\circ/g, '°')
-                    .replace(/\\left/g, '')
-                    .replace(/\\right/g, '')
-                    .replace(/\\,/g, ' ')
-                    .replace(/\\\s/g, ' ')
-                    .replace(/\{/g, '')
-                    .replace(/\}/g, '')
-                    .replace(/\s+/g, ' ')
-                    .trim();
-
-                return c;
-            });
-
-            // $ এর বাইরে থাকা command
-            cleaned = cleaned
-                .replace(/\\vec\s*\{([^}]*)\}/gi, '→$1')
-                .replace(/\\hat\s*\{([^}]*)\}/gi, '$1̂')
-                .replace(/\\vec\s*([A-Za-z])/gi, '→$1')
-                .replace(/\\hat\s*([A-Za-z])/gi, '$1̂')
-                .replace(/\\text\s*\{([^}]*)\}/gi, '$1')
-                .replace(/\\Delta/g, 'Δ')
-                .replace(/\\therefore/g, '∴')
-                .replace(/\\times/g, ' × ')
-                .replace(/\\pm/g, ' ± ')
-                .replace(/\\pi/g, 'π')
-                .replace(/\\frac/g, '')
-                .replace(/\{/g, '')
-                .replace(/\}/g, '')
-                .replace(/\s+/g, ' ')
-                .trim();
-
-            return cleaned;
+            return renderMd(normalized);
         }
 
         function parseMarkdown(text) {
@@ -3275,7 +4079,7 @@
             const questions = [];
 
             // IMPORTANT: only match question numbers at line start (avoids $1.1$ etc.)
-            const qStartRegex = /(?:^|\n)\s*(?:\*\*\s*)?((?:\d{1,4}|[০-৯]{1,4}))\s*[।\.]\s*/gm;
+            const qStartRegex = /(?:^|\n)\s*(?:\*\*\s*)?((?:\d+|[০-৯]+))\s*[।\.]\s*/gm;
 
             const starts = [];
             let match;
@@ -3329,7 +4133,7 @@
             if (optionPositions.length < 2) return null;
 
             let questionText = block.slice(0, optionPositions[0].index).trim();
-            questionText = questionText.replace(/\*\*/g, '').replace(/\*+$/g, '').trim();
+            questionText = stripStray(questionText);
 
             let source = null;
             const sourceMatch = questionText.match(/\[([^\]]+)\]\s*$/);
@@ -3352,7 +4156,7 @@
                     : (answerSectionStart > 0 ? answerSectionStart : block.length);
 
                 let optText = block.slice(startPos, endPos).trim();
-                optText = optText.replace(/\*\*/g, '').replace(/\*+$/g, '').trim();
+                optText = stripStray(optText);
                 optText = optText.replace(/\s*\[[^\]]+\]\s*$/, '').trim();
 
                 if (optText) options.push(optText);
@@ -3472,13 +4276,45 @@
             return min;
         }
 
+        function stripStray(t) {
+            if (!t) return '';
+            t = String(t).trim();
+            // জোড় সংখ্যক ** থাকলে bold হিসেবে রাখো, বিজোড় হলে সব সরাও
+            if (((t.match(/\*\*/g) || []).length) % 2 === 1) t = t.replace(/\*\*/g, '');
+            t = t.replace(/^\*(?!\*)/, '').replace(/(^|[^*])\*$/, '$1');
+            return t.trim();
+        }
+
+        function renderMd(text) {
+            if (text == null) return '';
+            let s = String(text).replace(/\r\n?/g, '\n');
+            const esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+            // ১. ম্যাথ আগে সরিয়ে রাখো (MathJax নিজে হ্যান্ডেল করবে)
+            const store = [];
+            s = s.replace(/\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^$\n]+?\$/g, m => {
+                store.push(esc(m));
+                return '\u0000' + (store.length - 1) + '\u0000';
+            });
+
+            // ২. HTML escape + মার্কডাউন
+            s = esc(s);
+            s = s.replace(/&lt;(\/?)(sub|sup|br)\s*\/?&gt;/gi, '<$1$2>');
+            s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+            s = s.replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>');
+            s = s.replace(/__([\s\S]+?)__/g, '<strong>$1</strong>');
+            s = s.replace(/(^|[^*\w])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+            s = s.replace(/^\s*[-•]\s+/gm, '• ');
+            s = s.replace(/\n/g, '<br>');
+
+            // ৩. ম্যাথ ফেরত দাও
+            s = s.replace(/\u0000(\d+)\u0000/g, (m, i) => store[+i]);
+            return s;
+        }
+
         function cleanText(t) {
             if (!t) return null;
-            return t
-                .replace(/\*\*/g, '')
-                .replace(/\*+$/g, '')
-                .replace(/^\*+/g, '')
-                .trim();
+            return stripStray(t);
         }
 
         /* ===================== UI ===================== */
@@ -3496,6 +4332,11 @@
         const wrongAnswers = new Set();      // কোনগুলো ভুল হয়েছে
         const reviewList = new Set();        // কোনগুলো রিভিউতে রাখা হয়েছে
         let currentTab = 'all';
+        const QUESTIONS_PER_PAGE = 100;
+        let currentQuestionPage = 0;
+        let mathTypesetQueue = Promise.resolve();
+        let solutionsVisible = false;
+        let progressStorageWarningShown = false;
         const selectedAnswers = new Map();   // qKey → selected option index
         let currentQuestionSetKey = null;    // সাবজেক্ট_চ্যাপ্টার বা কন্টেন্ট হ্যাশ
 
@@ -3557,6 +4398,14 @@
             return 'custom_' + Math.abs(hash);
         }
 
+        function isStorageQuotaError(error) {
+            return !!error && (
+                error.name === 'QuotaExceededError'
+                || error.code === 22
+                || error.code === 1014
+            );
+        }
+
         function parseAndGenerate() {
             const raw = document.getElementById('mdInput').value;
             const status = document.getElementById('parseStatus');
@@ -3582,9 +4431,22 @@
                 }
             }
             localStorage.setItem('mcq_last_key', currentQuestionSetKey);
-            localStorage.setItem('mcq_raw_questions', raw);
+            let rawPersistenceWarning = false;
+            try {
+                localStorage.setItem('mcq_raw_questions', raw);
+            } catch (error) {
+                if (!isStorageQuotaError(error)) throw error;
+                localStorage.removeItem('mcq_raw_questions');
+                rawPersistenceWarning = true;
+                console.warn('Question set is larger than browser storage; it will not be restored after reload.');
+            }
 
+            solutionsVisible = false;
+            updateSolutionsToggle();
             questions = parseMarkdown(raw);
+            currentQuestionPage = 0;
+            currentTab = 'all';
+            progressStorageWarningShown = false;
 
             // মেমোরি রিসেট, তারপর (প্র্যাকটিস হলে) এই সেটের সেভ করা প্রোগ্রেস লোড
             answered.clear();
@@ -3604,7 +4466,7 @@
                 status.style.display = 'block';
                 status.className = 'parse-status error';
                 status.textContent = 'No questions detected. Please check the format.';
-                document.getElementById('quiz-container').innerHTML = `<div class="empty-state">No valid questions found</div>`;
+                renderQuiz();
                 document.getElementById('scoreBar').style.display = 'none';
                 return;
             }
@@ -3614,7 +4476,10 @@
             const progressNote = (answered.size > 0 || reviewList.size > 0)
                 ? ` (Previous progress loaded: Correct ${correctCount}, Wrong ${wrongCount})`
                 : '';
-            status.textContent = `✅ ${questions.length} questions detected successfully!` + progressNote;
+            const persistenceNote = rawPersistenceWarning
+                ? ' This large set will not be restored automatically after a reload.'
+                : '';
+            status.textContent = `✅ ${questions.length} questions detected successfully!` + progressNote + persistenceNote;
 
             document.getElementById('scoreBar').style.display = 'flex';
             document.getElementById('totalQ').textContent = questions.length;
@@ -3625,6 +4490,8 @@
             renderQuiz();
 
             document.getElementById('tabBar').style.display = 'flex';
+            document.querySelectorAll('.tab-btn').forEach(button => button.classList.remove('active'));
+            document.querySelector('.tab-btn')?.classList.add('active');
             document.getElementById('wrongTabCount').textContent = wrongAnswers.size;
             document.getElementById('reviewTabCount').textContent = reviewList.size;
 
@@ -3632,26 +4499,41 @@
         }
 
         function typesetMath(container) {
-            const doTypeset = () => {
-                if (window.MathJax && MathJax.typesetPromise) {
-                    MathJax.typesetPromise([container])
-                        .then(() => {
-                            // বাংলা ফন্ট আবার জোর করে লাগানো (কিছু ব্রাউজারে দরকার)
-                            container.querySelectorAll('mjx-mtext, .mjx-mtext').forEach(el => {
-                                el.style.fontFamily = '"Anek Bangla", "Noto Sans Bengali", system-ui, sans-serif';
-                            });
-                        })
-                        .catch(err => console.warn('MathJax error:', err));
-                }
+            const version = (Number(container.dataset.mathTypesetVersion) || 0) + 1;
+            container.dataset.mathTypesetVersion = String(version);
+            const isCurrent = () => container.isConnected
+                && Number(container.dataset.mathTypesetVersion) === version;
+            const waitForMathJax = () => {
+                if (!isCurrent()) return Promise.resolve(false);
+                if (window.MathJax && MathJax.typesetPromise) return Promise.resolve(true);
+                return Promise.resolve(window.mathJaxReady).then(loaded => {
+                    if (!loaded || !window.MathJax || !MathJax.typesetPromise) {
+                        throw new Error('MathJax did not load.');
+                    }
+                    return true;
+                });
             };
 
-            if (window.MathJax && MathJax.startup && MathJax.startup.promise) {
-                MathJax.startup.promise.then(doTypeset).catch(doTypeset);
-            } else {
-                setTimeout(doTypeset, 300);
-                setTimeout(doTypeset, 1000);
-                setTimeout(doTypeset, 2000);
-            }
+            mathTypesetQueue = mathTypesetQueue
+                .catch(error => console.warn('MathJax error:', error))
+                .then(waitForMathJax)
+                .then(loaded => {
+                    if (!loaded || !isCurrent()) return;
+                    if (MathJax.startup && MathJax.startup.promise) return MathJax.startup.promise;
+                })
+                .then(() => {
+                    if (!isCurrent()) return;
+                    return MathJax.typesetPromise([container]);
+                })
+                .then(() => {
+                    if (!isCurrent()) return;
+                    container.querySelectorAll('mjx-mtext, .mjx-mtext').forEach(el => {
+                        el.style.fontFamily = '"Anek Bangla", "Noto Sans Bengali", system-ui, sans-serif';
+                    });
+                })
+                .catch(error => console.warn('MathJax error:', error));
+
+            return mathTypesetQueue;
         }
 
         // submitExam ফাংশনে 'examMode = practice' তুলে দিয়ে এভাবে লিখুন:
@@ -3877,12 +4759,72 @@
             URL.revokeObjectURL(url);
         }
 
-        // renderQuiz ফাংশনের অপশন এবং ফিডব্যাক জেনারেট করার অংশটি আপডেট করুন:
+        function getVisibleQuestionIndexes() {
+            const indexes = [];
+            for (let index = 0; index < questions.length; index++) {
+                const q = questions[index];
+                if (currentTab === 'wrong' && !wrongAnswers.has(q.qKey)) continue;
+                if (currentTab === 'review' && !reviewList.has(q.qKey)) continue;
+                indexes.push(index);
+            }
+            return indexes;
+        }
+
+        function updateQuestionPagination(totalQuestions) {
+            const pagination = document.getElementById('questionPagination');
+            const pageInfo = document.getElementById('questionPageInfo');
+            const previousButton = document.getElementById('previousQuestionPage');
+            const nextButton = document.getElementById('nextQuestionPage');
+            const pageCount = Math.max(1, Math.ceil(totalQuestions / QUESTIONS_PER_PAGE));
+
+            currentQuestionPage = Math.min(currentQuestionPage, pageCount - 1);
+            pagination.style.display = totalQuestions > QUESTIONS_PER_PAGE ? 'flex' : 'none';
+            previousButton.disabled = currentQuestionPage === 0;
+            nextButton.disabled = currentQuestionPage >= pageCount - 1;
+
+            const firstQuestion = totalQuestions === 0 ? 0 : currentQuestionPage * QUESTIONS_PER_PAGE + 1;
+            const lastQuestion = Math.min((currentQuestionPage + 1) * QUESTIONS_PER_PAGE, totalQuestions);
+            pageInfo.textContent = `Showing ${firstQuestion.toLocaleString()}–${lastQuestion.toLocaleString()} of ${totalQuestions.toLocaleString()} · Page ${currentQuestionPage + 1} of ${pageCount}`;
+        }
+
+        function changeQuestionPage(pageOffset) {
+            const totalPages = Math.max(1, Math.ceil(getVisibleQuestionIndexes().length / QUESTIONS_PER_PAGE));
+            const nextPage = Math.max(0, Math.min(currentQuestionPage + pageOffset, totalPages - 1));
+            if (nextPage === currentQuestionPage) return;
+
+            currentQuestionPage = nextPage;
+            renderQuiz();
+            const firstCard = document.querySelector('#quiz-container .question-card');
+            if (firstCard) {
+                const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+                firstCard.scrollIntoView({ behavior, block: 'start' });
+            }
+        }
+
         function renderQuiz() {
             const container = document.getElementById('quiz-container');
+            const visibleIndexes = getVisibleQuestionIndexes();
+            updateQuestionPagination(visibleIndexes.length);
+
+            if (window.MathJax && MathJax.typesetClear) {
+                MathJax.typesetClear([container]);
+            }
             container.innerHTML = '';
 
-            questions.forEach((q, index) => {
+            if (visibleIndexes.length === 0) {
+                const emptyMessage = currentTab === 'wrong'
+                    ? 'No wrong answers yet.'
+                    : currentTab === 'review'
+                        ? 'No questions marked for review.'
+                        : 'No questions found.';
+                container.innerHTML = `<div class="empty-state">${emptyMessage}</div>`;
+                return;
+            }
+
+            const firstIndex = currentQuestionPage * QUESTIONS_PER_PAGE;
+            const pageIndexes = visibleIndexes.slice(firstIndex, firstIndex + QUESTIONS_PER_PAGE);
+            pageIndexes.forEach((index) => {
+                const q = questions[index];
                 const card = document.createElement('div');
                 card.className = 'question-card';
                 card.dataset.qIndex = index;
@@ -3894,12 +4836,13 @@
 
                 const optionsHtml = q.options.map((opt, i) => {
                     let extraClass = '';
+                    const solutionClass = solutionsVisible && i === q.answer ? 'solution-correct' : '';
 
                     // Exam Mode এ Exam Submit হওয়ার পর ফিডব্যাক কালার
                     if (examMode === 'exam' && examSubmitted) {
                         if (i === q.answer) {
                             extraClass = 'selected-correct disabled locked';
-                        } else if (selectedIdx === i && selectedIdx !== q.answer) {
+                        } else if (!solutionsVisible && selectedIdx === i && selectedIdx !== q.answer) {
                             extraClass = 'selected-wrong disabled locked';
                         } else {
                             extraClass = 'disabled locked';
@@ -3910,17 +4853,20 @@
                         if (!isWrong) {
                             extraClass = (i === q.answer) ? 'selected-correct disabled locked' : 'disabled locked';
                         } else {
-                            if (selectedIdx !== undefined && i === selectedIdx) {
+                            if (!solutionsVisible && selectedIdx !== undefined && i === selectedIdx) {
                                 extraClass = 'selected-wrong';
                             }
                         }
                     }
+                    const isOptionDisabled = solutionsVisible || extraClass.includes('locked');
 
                     // ★ এখানে convert করুন
-                    const safeOpt = convertTextFractions(opt);
+                    const safeOpt = preserveMathMarkup(opt);
 
                     return `
-  <div class="option ${extraClass}" data-q="${index}" data-opt="${i}" onclick="checkAnswer(${index}, ${i})">
+  <div class="option ${extraClass} ${solutionClass}" role="button" tabindex="${isOptionDisabled ? '-1' : '0'}"
+    aria-disabled="${isOptionDisabled}" data-q="${index}" data-opt="${i}"
+    onkeydown="handleOptionKeydown(event, ${index}, ${i})" onclick="checkAnswer(${index}, ${i})">
     <span class="option-label">${String.fromCharCode(97 + i)}</span>
     <span>${safeOpt}</span>
   </div>
@@ -3931,7 +4877,7 @@
                 let feedbackClass = 'feedback';
 
                 // Exam submit হলে অথবা Practice Mode এ উত্তর দিলে ফিডব্যাক দেখাবে
-                if ((examMode === 'exam' && examSubmitted && selectedIdx !== undefined) || (examMode === 'practice' && isAnswered)) {
+                if (!solutionsVisible && ((examMode === 'exam' && examSubmitted && selectedIdx !== undefined) || (examMode === 'practice' && isAnswered))) {
                     const isUserCorrect = selectedIdx === q.answer;
                     feedbackClass += ' show ' + (isUserCorrect ? 'correct' : 'wrong');
 
@@ -3939,7 +4885,7 @@
                         feedbackContent = `
         <div class="feedback-title">✗ Wrong Answer</div>
         <div>Your Answer: <strong>(${selectedIdx !== undefined ? String.fromCharCode(97 + selectedIdx) : 'No answer given'})</strong></div>
-        <div>Correct Answer: <strong>(${String.fromCharCode(97 + q.answer)}) ${convertTextFractions(q.options[q.answer])}</strong></div>
+        <div>Correct Answer: <strong>(${String.fromCharCode(97 + q.answer)}) ${preserveMathMarkup(q.options[q.answer])}</strong></div>
         ${q.explanation ? `<div class="explanation"><strong>Explanation / Solution:</strong><br>${cleanExplanation(q.explanation)}</div>` : ''}
     `;
                     } else {
@@ -3953,11 +4899,17 @@
                 const serial = index + 1;
                 card.innerHTML = `
           <div class="q-number">Question ${serial}</div>
-          <div class="q-text">${convertTextFractions(q.text)}</div>
+          <div class="q-text">${preserveMathMarkup(q.text)}</div>
           <div class="options">${optionsHtml}</div>
+          ${solutionsVisible && q.explanation ? `
+          <div class="feedback show solution-explanation">
+            <div class="feedback-title">💡 Explanation / Solution</div>
+            <div class="explanation">${cleanExplanation(q.explanation)}</div>
+          </div>
+          ` : ''}
           <div class="${feedbackClass}" id="feedback-${index}">${feedbackContent}</div>
           ${q.source ? `<div class="source">Source: ${q.source}</div>` : ''}
-          <button class="review-btn ${isReviewed ? 'marked' : ''}" onclick="toggleReview(${index}, this)">
+          <button class="review-btn ${isReviewed ? 'marked' : ''}" onclick="toggleReview(${index})">
             ${isReviewed ? '★ Marked for Review' : '☆ Mark for Review'}
           </button>
         `;
@@ -3967,9 +4919,16 @@
             typesetMath(container);
         }
 
+        function handleOptionKeydown(event, qIndex, optIndex) {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            checkAnswer(qIndex, optIndex);
+        }
+
         function checkAnswer(qIndex, optIndex) {
             const q = questions[qIndex];
             if (!q) return;
+            if (solutionsVisible) return;
 
             // Exam Mode + এখনো Submit করা হয়নি → শুধু সিলেক্ট করবে, ফিডব্যাক দিবে না
             if (examMode === 'exam' && !examSubmitted) {
@@ -4002,6 +4961,9 @@
                 `feedback-${qIndex}`
             );
 
+            if (feedback && window.MathJax && MathJax.typesetClear) {
+                MathJax.typesetClear([feedback]);
+            }
 
             const isCorrect = optIndex === q.answer;
 
@@ -4106,7 +5068,7 @@
 
                     setTimeout(() => {
 
-                        showTab('wrong');
+                        renderQuiz();
 
                     }, 400);
 
@@ -4204,7 +5166,16 @@
         function clearAll() {
             // শুধু UI/সেশন ক্লিয়ার — কোনো সেটের সেভ করা প্রোগ্রেস মুছে না
             document.getElementById('mdInput').value = '';
-            document.getElementById('quiz-container').innerHTML = `
+            solutionsVisible = false;
+            updateSolutionsToggle();
+            const quizContainer = document.getElementById('quiz-container');
+            quizContainer.dataset.mathTypesetVersion = String(
+                (Number(quizContainer.dataset.mathTypesetVersion) || 0) + 1
+            );
+            if (window.MathJax && MathJax.typesetClear) {
+                MathJax.typesetClear([quizContainer]);
+            }
+            quizContainer.innerHTML = `
     <div class="empty-state">Paste The Questions In Markdown Format & Click <strong>Make Practice Set</strong> Button To Start
                 Practicing</div>`;
             const sessionBar = document.getElementById('sessionInfoBar');
@@ -4212,6 +5183,9 @@
             document.getElementById('scoreBar').style.display = 'none';
             document.getElementById('parseStatus').style.display = 'none';
             questions = [];
+            currentQuestionPage = 0;
+            currentTab = 'all';
+            document.getElementById('questionPagination').style.display = 'none';
             answered.clear();
             selectedAnswers.clear();
             wrongAnswers.clear();
@@ -4294,7 +5268,6 @@
             const obtainedItem = document.getElementById('obtainedMarksItem');
             if (obtainedItem) obtainedItem.style.display = 'none';
 
-            renderQuiz();
             showTab('all');
 
             const status = document.getElementById('parseStatus');
@@ -4306,24 +5279,22 @@
         }
 
         // রিভিউ টগল
-        function toggleReview(qIndex, btn) {
+        function toggleReview(qIndex) {
             const q = questions[qIndex];
             if (reviewList.has(q.qKey)) {
                 reviewList.delete(q.qKey);
-                btn.classList.remove('marked');
-                btn.textContent = '☆ Mark for Review';
             } else {
                 reviewList.add(q.qKey);
-                btn.classList.add('marked');
-                btn.textContent = '★ Marked for Review';
             }
             document.getElementById('reviewTabCount').textContent = reviewList.size;
             saveProgress();
+            renderQuiz();
         }
 
         // ট্যাব পরিবর্তন
         function showTab(tab) {
             currentTab = tab;
+            currentQuestionPage = 0;
 
             document.querySelectorAll('.tab-btn').forEach(b => {
                 b.classList.remove('active');
@@ -4335,41 +5306,22 @@
             if (tab === 'wrong') btns[1]?.classList.add('active');
             if (tab === 'review') btns[2]?.classList.add('active');
 
-
-            // সবসময় নতুন করে render করবে
-            // এতে Wrong tab থেকে সঠিক করা প্রশ্ন অটোমেটিক চলে যাবে
             renderQuiz();
+        }
 
+        function updateSolutionsToggle() {
+            const button = document.getElementById('solutionsToggle');
+            if (!button) return;
 
-            const cards = document.querySelectorAll('.question-card');
+            button.classList.toggle('solutions-on', solutionsVisible);
+            button.setAttribute('aria-pressed', String(solutionsVisible));
+            button.textContent = solutionsVisible ? '💡 Solutions: On' : '💡 Solutions: Off';
+        }
 
-            cards.forEach(card => {
-
-                // এখন question index DOM থেকে নেওয়া হবে
-                const qIndex = Number(card.dataset.qIndex);
-                const q = questions[qIndex];
-
-                if (!q) return;
-
-                if (tab === 'all') {
-                    card.style.display = 'block';
-                }
-
-                else if (tab === 'wrong') {
-                    card.style.display =
-                        wrongAnswers.has(q.qKey)
-                            ? 'block'
-                            : 'none';
-                }
-
-                else if (tab === 'review') {
-                    card.style.display =
-                        reviewList.has(q.qKey)
-                            ? 'block'
-                            : 'none';
-                }
-
-            });
+        function toggleSolutions() {
+            solutionsVisible = !solutionsVisible;
+            updateSolutionsToggle();
+            renderQuiz();
         }
 
         // ========== localStorage (per question-set) ==========
@@ -4383,8 +5335,22 @@
                 correctCount,
                 wrongCount
             };
-            localStorage.setItem('mcq_prog_' + currentQuestionSetKey, JSON.stringify(data));
-            localStorage.setItem('mcq_last_key', currentQuestionSetKey);
+            try {
+                localStorage.setItem('mcq_prog_' + currentQuestionSetKey, JSON.stringify(data));
+                localStorage.setItem('mcq_last_key', currentQuestionSetKey);
+            } catch (error) {
+                if (!isStorageQuotaError(error)) throw error;
+                if (!progressStorageWarningShown) {
+                    const status = document.getElementById('parseStatus');
+                    if (status) {
+                        status.style.display = 'block';
+                        status.className = 'parse-status error';
+                        status.textContent = 'Progress is available in this session but could not be saved because browser storage is full.';
+                    }
+                    console.warn('Question progress could not be saved because browser storage is full.');
+                    progressStorageWarningShown = true;
+                }
+            }
         }
 
         function loadProgress() {
@@ -4602,11 +5568,375 @@
             }, 180); // ফেড-আউট সময় (ms)
         }
 
+        const APPEARANCE_SETTINGS_KEY = 'mcq_appearance_settings';
+        const APPEARANCE_FONT_FAMILIES = Object.freeze({
+            default: '"Anek Bangla", "Noto Sans Bengali", system-ui, sans-serif',
+            anek: '"Anek Bangla", "Noto Sans Bengali", sans-serif',
+            noto: '"Noto Sans Bengali", "Anek Bangla", sans-serif',
+            system: 'system-ui, "Noto Sans Bengali", sans-serif',
+            serif: 'Georgia, "Noto Sans Bengali", serif',
+            mono: '"Courier New", "Noto Sans Bengali", monospace'
+        });
+        const DEFAULT_APPEARANCE_SETTINGS = Object.freeze({
+            wallpaper: 'default',
+            backgroundColor: '#0b1220',
+            backgroundOpacity: 80,
+            fontColor: null,
+            fontSize: 16,
+            surfaceColor: null,
+            surfaceOpacity: 55,
+            questionNumberOpacity: 100,
+            buttonFontFamily: 'default',
+            questionFontFamily: 'default',
+            optionFontFamily: 'default',
+            feedbackFontFamily: 'default',
+            headingFontFamily: 'default',
+            scrollbarThumbColor: '#60a5fa',
+            scrollbarTrackColor: '#0f172a',
+            scrollbarWidth: 10,
+            scrollbarStyle: 'rounded'
+        });
+
+        const LIVE_WALLPAPERS = [
+            { id: 'aurora', name: 'Aurora Flow', image: 'radial-gradient(ellipse at 18% 22%, #0f766e 0%, transparent 42%), radial-gradient(ellipse at 82% 18%, #6d28d9 0%, transparent 45%), linear-gradient(135deg, #020617, #0f172a 55%, #071b2b)' },
+            { id: 'ocean', name: 'Ocean Depth', image: 'radial-gradient(ellipse at 15% 80%, #0891b2 0%, transparent 45%), radial-gradient(ellipse at 85% 15%, #1d4ed8 0%, transparent 45%), linear-gradient(135deg, #031525, #082f49 55%, #020617)' },
+            { id: 'cosmic', name: 'Cosmic Violet', image: 'radial-gradient(ellipse at 20% 20%, #7e22ce 0%, transparent 45%), radial-gradient(ellipse at 85% 75%, #4338ca 0%, transparent 48%), linear-gradient(135deg, #09051b, #1e1b4b 55%, #070b1f)' },
+            { id: 'rose-nebula', name: 'Rose Nebula', image: 'radial-gradient(ellipse at 12% 78%, #be185d 0%, transparent 45%), radial-gradient(ellipse at 88% 18%, #7e22ce 0%, transparent 45%), linear-gradient(135deg, #190718, #3b1237 55%, #100a26)' },
+            { id: 'emerald', name: 'Emerald Forest', image: 'radial-gradient(ellipse at 20% 20%, #047857 0%, transparent 42%), radial-gradient(ellipse at 85% 82%, #166534 0%, transparent 45%), linear-gradient(135deg, #031610, #064e3b 55%, #071b22)' },
+            { id: 'sunset', name: 'Sunset Glow', image: 'radial-gradient(ellipse at 18% 78%, #ea580c 0%, transparent 42%), radial-gradient(ellipse at 82% 20%, #be185d 0%, transparent 46%), linear-gradient(135deg, #27102b, #7c2d12 55%, #111827)' },
+            { id: 'arctic', name: 'Arctic Lights', image: 'radial-gradient(ellipse at 12% 22%, #0891b2 0%, transparent 42%), radial-gradient(ellipse at 88% 78%, #2563eb 0%, transparent 46%), linear-gradient(135deg, #071827, #164e63 55%, #101b39)' },
+            { id: 'coral', name: 'Coral Reef', image: 'radial-gradient(ellipse at 20% 18%, #e11d48 0%, transparent 42%), radial-gradient(ellipse at 82% 82%, #0e7490 0%, transparent 46%), linear-gradient(135deg, #271023, #7f1d1d 55%, #082f49)' },
+            { id: 'midnight', name: 'Midnight Blue', image: 'radial-gradient(ellipse at 18% 78%, #1d4ed8 0%, transparent 42%), radial-gradient(ellipse at 82% 18%, #312e81 0%, transparent 46%), linear-gradient(135deg, #020617, #111827 55%, #172554)' },
+            { id: 'lavender', name: 'Lavender Sky', image: 'radial-gradient(ellipse at 16% 20%, #7c3aed 0%, transparent 42%), radial-gradient(ellipse at 84% 78%, #a21caf 0%, transparent 45%), linear-gradient(135deg, #130b2e, #312e81 55%, #20102f)' },
+            { id: 'solar', name: 'Solar Flare', image: 'radial-gradient(ellipse at 18% 78%, #f59e0b 0%, transparent 42%), radial-gradient(ellipse at 82% 18%, #dc2626 0%, transparent 46%), linear-gradient(135deg, #2b1608, #78350f 55%, #35111e)' },
+            { id: 'jade', name: 'Jade River', image: 'radial-gradient(ellipse at 18% 20%, #059669 0%, transparent 42%), radial-gradient(ellipse at 82% 78%, #0e7490 0%, transparent 46%), linear-gradient(135deg, #031b1b, #115e59 55%, #082f49)' },
+            { id: 'pink-horizon', name: 'Pink Horizon', image: 'radial-gradient(ellipse at 15% 82%, #db2777 0%, transparent 44%), radial-gradient(ellipse at 82% 18%, #7c3aed 0%, transparent 46%), linear-gradient(135deg, #260b2e, #701a75 55%, #111827)' },
+            { id: 'deep-space', name: 'Deep Space', image: 'radial-gradient(ellipse at 16% 20%, #4338ca 0%, transparent 42%), radial-gradient(ellipse at 84% 82%, #581c87 0%, transparent 46%), linear-gradient(135deg, #020617, #0b102b 55%, #1e1b4b)' },
+            { id: 'tropical', name: 'Tropical Tide', image: 'radial-gradient(ellipse at 16% 20%, #0d9488 0%, transparent 42%), radial-gradient(ellipse at 84% 82%, #65a30d 0%, transparent 46%), linear-gradient(135deg, #052e2b, #164e63 55%, #1a2e05)' },
+            { id: 'ruby', name: 'Ruby Dusk', image: 'radial-gradient(ellipse at 16% 80%, #be123c 0%, transparent 44%), radial-gradient(ellipse at 84% 16%, #7f1d1d 0%, transparent 46%), linear-gradient(135deg, #1f0716, #4c0519 55%, #1e1b4b)' },
+            { id: 'glacier', name: 'Glacier', image: 'radial-gradient(ellipse at 15% 18%, #06b6d4 0%, transparent 42%), radial-gradient(ellipse at 84% 80%, #38bdf8 0%, transparent 45%), linear-gradient(135deg, #071827, #164e63 55%, #1e3a8a)' },
+            { id: 'golden-hour', name: 'Golden Hour', image: 'radial-gradient(ellipse at 18% 78%, #ca8a04 0%, transparent 42%), radial-gradient(ellipse at 84% 18%, #c2410c 0%, transparent 45%), linear-gradient(135deg, #291b08, #713f12 55%, #312e1b)' },
+            { id: 'neon-city', name: 'Neon City', image: 'radial-gradient(ellipse at 16% 18%, #0891b2 0%, transparent 40%), radial-gradient(ellipse at 84% 82%, #db2777 0%, transparent 46%), linear-gradient(135deg, #090b22, #312e81 55%, #3b0764)' },
+            { id: 'monsoon', name: 'Monsoon', image: 'radial-gradient(ellipse at 18% 78%, #0f766e 0%, transparent 42%), radial-gradient(ellipse at 82% 20%, #475569 0%, transparent 46%), linear-gradient(135deg, #06131b, #164e63 55%, #0f172a)' },
+            { id: 'moonlit-lake', name: 'Moonlit Lake', image: 'radial-gradient(ellipse at 18% 20%, #64748b 0%, transparent 40%), radial-gradient(ellipse at 82% 82%, #1d4ed8 0%, transparent 46%), linear-gradient(135deg, #020617, #172554 55%, #0f172a)' },
+            { id: 'citrus', name: 'Citrus Wave', image: 'radial-gradient(ellipse at 16% 20%, #65a30d 0%, transparent 42%), radial-gradient(ellipse at 84% 82%, #ca8a04 0%, transparent 45%), linear-gradient(135deg, #17210b, #365314 55%, #422006)' },
+            { id: 'blue-galaxy', name: 'Blue Galaxy', image: 'radial-gradient(ellipse at 18% 18%, #2563eb 0%, transparent 42%), radial-gradient(ellipse at 82% 82%, #6d28d9 0%, transparent 46%), linear-gradient(135deg, #020617, #1e3a8a 55%, #2e1065)' },
+            { id: 'cherry-blossom', name: 'Cherry Blossom', image: 'radial-gradient(ellipse at 16% 18%, #e11d48 0%, transparent 42%), radial-gradient(ellipse at 84% 82%, #a855f7 0%, transparent 46%), linear-gradient(135deg, #1f1021, #701a4b 55%, #312e81)' },
+            { id: 'obsidian', name: 'Obsidian Prism', image: 'radial-gradient(ellipse at 16% 18%, #475569 0%, transparent 40%), radial-gradient(ellipse at 84% 82%, #4f46e5 0%, transparent 46%), linear-gradient(135deg, #020617, #1e293b 55%, #111827)' }
+        ];
+
+        let appearanceSettings = { ...DEFAULT_APPEARANCE_SETTINGS };
+        let appearanceReturnFocus = null;
+
+        function normalizeAppearanceSettings(settings) {
+            const normalized = { ...DEFAULT_APPEARANCE_SETTINGS, ...settings };
+            const isValidColor = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+            const clamp = (value, min, max, fallback) => {
+                const number = Number(value);
+                return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
+            };
+            const wallpaperExists = normalized.wallpaper === 'default' || normalized.wallpaper === 'custom' ||
+                LIVE_WALLPAPERS.some(wallpaper => wallpaper.id === normalized.wallpaper);
+
+            normalized.wallpaper = wallpaperExists ? normalized.wallpaper : 'default';
+            normalized.backgroundColor = isValidColor(normalized.backgroundColor)
+                ? normalized.backgroundColor
+                : DEFAULT_APPEARANCE_SETTINGS.backgroundColor;
+            normalized.fontColor = isValidColor(normalized.fontColor) ? normalized.fontColor : null;
+            normalized.surfaceColor = isValidColor(normalized.surfaceColor) ? normalized.surfaceColor : null;
+            normalized.backgroundOpacity = clamp(normalized.backgroundOpacity, 0, 100, DEFAULT_APPEARANCE_SETTINGS.backgroundOpacity);
+            normalized.fontSize = clamp(normalized.fontSize, 14, 22, DEFAULT_APPEARANCE_SETTINGS.fontSize);
+            normalized.surfaceOpacity = clamp(normalized.surfaceOpacity, 15, 95, DEFAULT_APPEARANCE_SETTINGS.surfaceOpacity);
+            normalized.questionNumberOpacity = clamp(normalized.questionNumberOpacity, 10, 100, DEFAULT_APPEARANCE_SETTINGS.questionNumberOpacity);
+            ['buttonFontFamily', 'questionFontFamily', 'optionFontFamily', 'feedbackFontFamily', 'headingFontFamily']
+                .forEach(setting => {
+                    if (!Object.prototype.hasOwnProperty.call(APPEARANCE_FONT_FAMILIES, normalized[setting])) {
+                        normalized[setting] = DEFAULT_APPEARANCE_SETTINGS[setting];
+                    }
+                });
+            normalized.scrollbarThumbColor = isValidColor(normalized.scrollbarThumbColor)
+                ? normalized.scrollbarThumbColor
+                : DEFAULT_APPEARANCE_SETTINGS.scrollbarThumbColor;
+            normalized.scrollbarTrackColor = isValidColor(normalized.scrollbarTrackColor)
+                ? normalized.scrollbarTrackColor
+                : DEFAULT_APPEARANCE_SETTINGS.scrollbarTrackColor;
+            normalized.scrollbarWidth = clamp(normalized.scrollbarWidth, 4, 20, DEFAULT_APPEARANCE_SETTINGS.scrollbarWidth);
+            normalized.scrollbarStyle = ['rounded', 'pill', 'square'].includes(normalized.scrollbarStyle)
+                ? normalized.scrollbarStyle
+                : DEFAULT_APPEARANCE_SETTINGS.scrollbarStyle;
+            return normalized;
+        }
+
+        function hexColorToRgb(color) {
+            const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color);
+            if (!match) throw new Error('Invalid appearance color: ' + color);
+            return match.slice(1).map(part => parseInt(part, 16)).join(', ');
+        }
+
+        function renderWallpaperOptions() {
+            const grid = document.getElementById('wallpaperGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            const themeOption = document.createElement('button');
+            themeOption.type = 'button';
+            themeOption.className = 'wallpaper-option';
+            themeOption.textContent = 'Original theme';
+            themeOption.dataset.wallpaper = 'default';
+            themeOption.setAttribute('aria-pressed', 'false');
+            themeOption.style.setProperty('--wallpaper-preview',
+                'radial-gradient(ellipse at 20% 15%, #1d4ed8 0%, transparent 50%), linear-gradient(135deg, #020617, #0f172a 60%, #111827)');
+            themeOption.addEventListener('click', () => selectWallpaper('default'));
+            grid.appendChild(themeOption);
+
+            const customOption = document.createElement('button');
+            customOption.type = 'button';
+            customOption.className = 'wallpaper-option';
+            customOption.textContent = 'Custom color';
+            customOption.dataset.wallpaper = 'custom';
+            customOption.setAttribute('aria-pressed', 'false');
+            customOption.addEventListener('click', () => selectWallpaper('custom'));
+            grid.appendChild(customOption);
+
+            LIVE_WALLPAPERS.forEach(wallpaper => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'wallpaper-option';
+                button.textContent = wallpaper.name;
+                button.dataset.wallpaper = wallpaper.id;
+                button.setAttribute('aria-pressed', 'false');
+                button.style.setProperty('--wallpaper-preview', wallpaper.image);
+                button.addEventListener('click', () => selectWallpaper(wallpaper.id));
+                grid.appendChild(button);
+            });
+        }
+
+        function syncAppearanceControls() {
+            const values = {
+                appearanceBackgroundColor: appearanceSettings.backgroundColor,
+                appearanceBackgroundOpacity: appearanceSettings.backgroundOpacity,
+                appearanceFontColor: appearanceSettings.fontColor || '#f1f5f9',
+                appearanceFontSize: appearanceSettings.fontSize,
+                appearanceSurfaceColor: appearanceSettings.surfaceColor || '#0f172a',
+                appearanceSurfaceOpacity: appearanceSettings.surfaceOpacity,
+                appearanceNumberOpacity: appearanceSettings.questionNumberOpacity,
+                appearanceButtonFont: appearanceSettings.buttonFontFamily,
+                appearanceQuestionFont: appearanceSettings.questionFontFamily,
+                appearanceOptionFont: appearanceSettings.optionFontFamily,
+                appearanceFeedbackFont: appearanceSettings.feedbackFontFamily,
+                appearanceHeadingFont: appearanceSettings.headingFontFamily,
+                appearanceScrollbarThumbColor: appearanceSettings.scrollbarThumbColor,
+                appearanceScrollbarTrackColor: appearanceSettings.scrollbarTrackColor,
+                appearanceScrollbarWidth: appearanceSettings.scrollbarWidth,
+                appearanceScrollbarStyle: appearanceSettings.scrollbarStyle
+            };
+            Object.entries(values).forEach(([id, value]) => {
+                const input = document.getElementById(id);
+                if (input) input.value = String(value);
+            });
+
+            document.getElementById('appearanceBackgroundOpacityValue').textContent =
+                appearanceSettings.backgroundOpacity + '%';
+            document.getElementById('appearanceFontSizeValue').textContent =
+                appearanceSettings.fontSize + ' px';
+            document.getElementById('appearanceSurfaceOpacityValue').textContent =
+                appearanceSettings.surfaceOpacity + '%';
+            document.getElementById('appearanceNumberOpacityValue').textContent =
+                appearanceSettings.questionNumberOpacity + '%';
+            document.getElementById('appearanceScrollbarWidthValue').textContent =
+                appearanceSettings.scrollbarWidth + ' px';
+
+            document.querySelectorAll('.wallpaper-option[data-wallpaper]').forEach(button => {
+                button.setAttribute('aria-pressed',
+                    String(button.dataset.wallpaper === appearanceSettings.wallpaper));
+            });
+            const customOption = document.querySelector('.wallpaper-option[data-wallpaper="custom"]');
+            if (customOption) {
+                const rgb = hexColorToRgb(appearanceSettings.backgroundColor);
+                customOption.style.setProperty('--wallpaper-preview',
+                    `radial-gradient(ellipse at 18% 20%, rgba(${rgb}, 0.9), transparent 58%), linear-gradient(135deg, rgba(${rgb}, 0.8), #020617 88%)`);
+            }
+        }
+
+        function applyAppearanceSettings() {
+            const body = document.body;
+            const root = document.documentElement;
+            const wallpaper = LIVE_WALLPAPERS.find(item => item.id === appearanceSettings.wallpaper);
+            let wallpaperImage = null;
+
+            if (wallpaper) {
+                wallpaperImage = wallpaper.image;
+            } else if (appearanceSettings.wallpaper === 'custom') {
+                const rgb = hexColorToRgb(appearanceSettings.backgroundColor);
+                wallpaperImage = `radial-gradient(ellipse at 18% 20%, rgba(${rgb}, 0.9) 0%, transparent 55%), linear-gradient(135deg, rgba(${rgb}, 0.8), #020617 88%)`;
+            }
+
+            document.documentElement.style.fontSize = appearanceSettings.fontSize === 16
+                ? ''
+                : appearanceSettings.fontSize + 'px';
+
+            [
+                ['--button-font-family', appearanceSettings.buttonFontFamily],
+                ['--question-font-family', appearanceSettings.questionFontFamily],
+                ['--option-font-family', appearanceSettings.optionFontFamily],
+                ['--feedback-font-family', appearanceSettings.feedbackFontFamily],
+                ['--heading-font-family', appearanceSettings.headingFontFamily]
+            ].forEach(([property, setting]) => {
+                root.style.setProperty(property, APPEARANCE_FONT_FAMILIES[setting]);
+            });
+
+            root.style.setProperty('--scrollbar-thumb-color', appearanceSettings.scrollbarThumbColor);
+            root.style.setProperty('--scrollbar-track-color', appearanceSettings.scrollbarTrackColor);
+            root.style.setProperty('--scrollbar-width', appearanceSettings.scrollbarWidth + 'px');
+            root.style.scrollbarWidth = appearanceSettings.scrollbarWidth <= 8 ? 'thin' : 'auto';
+            root.classList.remove('scrollbar-style-rounded', 'scrollbar-style-pill', 'scrollbar-style-square');
+            root.classList.add('scrollbar-style-' + appearanceSettings.scrollbarStyle);
+
+            if (appearanceSettings.fontColor) {
+                body.style.setProperty('--ui-font-color', appearanceSettings.fontColor);
+            } else {
+                body.style.removeProperty('--ui-font-color');
+            }
+
+            if (appearanceSettings.surfaceColor) {
+                const rgb = hexColorToRgb(appearanceSettings.surfaceColor);
+                const opacity = appearanceSettings.surfaceOpacity / 100;
+                body.style.setProperty('--card', `rgba(${rgb}, ${opacity})`);
+                body.style.setProperty('--card-hover', `rgba(${rgb}, ${Math.min(1, opacity + 0.12)})`);
+            } else {
+                body.style.removeProperty('--card');
+                body.style.removeProperty('--card-hover');
+            }
+
+            if (appearanceSettings.questionNumberOpacity === 100) {
+                body.style.removeProperty('--question-badge-alpha');
+            } else {
+                body.style.setProperty('--question-badge-alpha',
+                    String(appearanceSettings.questionNumberOpacity / 100));
+            }
+
+            if (wallpaperImage) {
+                body.style.setProperty('--wallpaper-image', wallpaperImage);
+                body.style.setProperty('--wallpaper-opacity', String(appearanceSettings.backgroundOpacity / 100));
+                body.classList.add('has-live-wallpaper');
+            } else {
+                body.style.removeProperty('--wallpaper-image');
+                body.style.setProperty('--wallpaper-opacity', '0');
+                body.classList.remove('has-live-wallpaper');
+            }
+
+            syncAppearanceControls();
+        }
+
+        function saveAppearanceSettings() {
+            localStorage.setItem(APPEARANCE_SETTINGS_KEY, JSON.stringify(appearanceSettings));
+            applyAppearanceSettings();
+        }
+
+        function selectWallpaper(wallpaperId) {
+            appearanceSettings.wallpaper = wallpaperId;
+            saveAppearanceSettings();
+        }
+
+        function updateAppearanceSetting(inputId, settingName, transform) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            appearanceSettings[settingName] = transform ? transform(input.value) : input.value;
+            if (settingName === 'backgroundColor') appearanceSettings.wallpaper = 'custom';
+            if (settingName === 'backgroundOpacity' && appearanceSettings.wallpaper === 'default') {
+                appearanceSettings.wallpaper = 'custom';
+            }
+            if (settingName === 'surfaceOpacity' && !appearanceSettings.surfaceColor) {
+                appearanceSettings.surfaceColor = document.getElementById('appearanceSurfaceColor').value;
+            }
+            saveAppearanceSettings();
+        }
+
+        function openAppearanceSettings() {
+            const modal = document.getElementById('appearanceModal');
+            if (!modal) return;
+            appearanceReturnFocus = document.activeElement;
+            modal.style.display = 'flex';
+            modal.querySelector('.appearance-close').focus();
+        }
+
+        function closeAppearanceSettings(event) {
+            const modal = document.getElementById('appearanceModal');
+            if (!modal || (event && event.target !== event.currentTarget)) return;
+            modal.style.display = 'none';
+            if (appearanceReturnFocus && typeof appearanceReturnFocus.focus === 'function') {
+                appearanceReturnFocus.focus();
+            }
+        }
+
+        function resetAppearanceSettings() {
+            appearanceSettings = { ...DEFAULT_APPEARANCE_SETTINGS };
+            localStorage.removeItem(APPEARANCE_SETTINGS_KEY);
+            applyAppearanceSettings();
+            setTheme('normal');
+        }
+
+        function initializeAppearanceSettings() {
+            const saved = localStorage.getItem(APPEARANCE_SETTINGS_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                        throw new Error('Saved appearance settings are not an object.');
+                    }
+                    appearanceSettings = normalizeAppearanceSettings(parsed);
+                } catch (error) {
+                    console.error('Could not load appearance settings:', error);
+                    localStorage.removeItem(APPEARANCE_SETTINGS_KEY);
+                    appearanceSettings = { ...DEFAULT_APPEARANCE_SETTINGS };
+                }
+            }
+
+            renderWallpaperOptions();
+
+            const inputBindings = [
+                ['appearanceBackgroundColor', 'backgroundColor'],
+                ['appearanceBackgroundOpacity', 'backgroundOpacity', value => Number(value)],
+                ['appearanceFontColor', 'fontColor'],
+                ['appearanceFontSize', 'fontSize', value => Number(value)],
+                ['appearanceSurfaceColor', 'surfaceColor'],
+                ['appearanceSurfaceOpacity', 'surfaceOpacity', value => Number(value)],
+                ['appearanceNumberOpacity', 'questionNumberOpacity', value => Number(value)],
+                ['appearanceButtonFont', 'buttonFontFamily'],
+                ['appearanceQuestionFont', 'questionFontFamily'],
+                ['appearanceOptionFont', 'optionFontFamily'],
+                ['appearanceFeedbackFont', 'feedbackFontFamily'],
+                ['appearanceHeadingFont', 'headingFontFamily'],
+                ['appearanceScrollbarThumbColor', 'scrollbarThumbColor'],
+                ['appearanceScrollbarTrackColor', 'scrollbarTrackColor'],
+                ['appearanceScrollbarWidth', 'scrollbarWidth', value => Number(value)],
+                ['appearanceScrollbarStyle', 'scrollbarStyle']
+            ];
+            inputBindings.forEach(([inputId, settingName, transform]) => {
+                const input = document.getElementById(inputId);
+                const eventName = input.tagName === 'SELECT' ? 'change' : 'input';
+                input.addEventListener(eventName, () => {
+                    updateAppearanceSetting(inputId, settingName, transform);
+                });
+            });
+
+            document.addEventListener('keydown', event => {
+                const modal = document.getElementById('appearanceModal');
+                if (event.key === 'Escape' && modal && modal.style.display !== 'none') {
+                    closeAppearanceSettings();
+                }
+            });
+
+            applyAppearanceSettings();
+        }
+
         // পেজ লোড হলে সেভ করা থিম অ্যাপ্লাই করো
         window.addEventListener('DOMContentLoaded', () => {
             const savedTheme = localStorage.getItem('mcq_theme') || 'normal';
             setTheme(savedTheme);
         });
+
+        window.addEventListener('DOMContentLoaded', initializeAppearanceSettings);
     </script>
 </body>
 
