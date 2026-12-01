@@ -632,6 +632,25 @@
             font-size: 1.08rem;
         }
 
+        .feedback-title.status-title {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .status-icon {
+            width: 24px;
+            height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: rgba(248, 113, 113, 0.18);
+            font-size: 0.82rem;
+            line-height: 1;
+        }
+
         .solution-explanation .feedback-title {
             color: #93c5fd;
         }
@@ -727,6 +746,32 @@
             touch-action: manipulation;
         }
 
+        .tab-btn.tab-with-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab-icon {
+            width: 18px;
+            height: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .tab-icon svg {
+            width: 100%;
+            height: 100%;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
         .tab-btn.active {
             background: linear-gradient(135deg, var(--primary), var(--primary-2));
             border-color: transparent;
@@ -739,6 +784,59 @@
             border-color: transparent;
             color: white;
             box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
+        }
+
+        .solution-box {
+            display: none;
+            max-height: 220px;
+            margin: 0 0 18px;
+            padding: 12px;
+            overflow-y: auto;
+            border: 1px solid rgba(96, 165, 250, 0.28);
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.72);
+            box-shadow: 0 8px 24px rgba(2, 6, 23, 0.22);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            font-family: var(--feedback-font-family, "Anek Bangla", "Noto Sans Bengali", system-ui, sans-serif);
+        }
+
+        .solution-box.show {
+            display: block;
+            animation: fadeSlideIn 0.25s ease;
+        }
+
+        .solution-box-title {
+            margin-bottom: 9px;
+            color: #93c5fd;
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+
+        .solution-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(86px, 1fr));
+            gap: 7px;
+        }
+
+        .solution-key-item {
+            min-height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 7px 9px;
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 9px;
+            background: rgba(2, 6, 23, 0.38);
+            color: #e2e8f0;
+            font-size: 0.82rem;
+            line-height: 1.25;
+        }
+
+        .solution-key-item strong {
+            color: #6ee7b7;
+            font-size: 0.88rem;
         }
 
         .tab-btn:active:not(.active) {
@@ -761,6 +859,30 @@
             -webkit-user-select: none;
             user-select: none;
             touch-action: manipulation;
+        }
+
+        .review-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+
+        .review-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            font-size: 1rem;
+            line-height: 1;
+        }
+
+        .review-btn.marked .review-icon {
+            background: rgba(251, 191, 36, 0.16);
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.18);
         }
 
         .review-btn:active {
@@ -1059,6 +1181,23 @@
                 flex: 1 1 auto;
                 text-align: center;
                 min-width: 0;
+            }
+
+            .solution-box {
+                max-height: 170px;
+                margin-bottom: 14px;
+                padding: 10px;
+            }
+
+            .solution-grid {
+                grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+                gap: 6px;
+            }
+
+            .solution-key-item {
+                min-height: 34px;
+                padding: 6px 7px;
+                font-size: 0.78rem;
             }
 
             .review-btn {
@@ -2664,13 +2803,37 @@
 
         <!-- নতুন ট্যাব বার -->
         <div class="tab-bar" id="tabBar" style="display:none; margin-bottom: 20px;">
-            <button class="tab-btn active" onclick="showTab('all')">All Questions</button>
-            <button class="tab-btn" onclick="showTab('wrong')">Wrong Answers (<span
-                    id="wrongTabCount">0</span>)</button>
-            <button class="tab-btn" onclick="showTab('review')">Review (<span id="reviewTabCount">0</span>)</button>
-            <button class="tab-btn solution-toggle" id="solutionsToggle" type="button" aria-pressed="false"
-                onclick="toggleSolutions()">💡 Solutions: Off</button>
+            <button class="tab-btn tab-with-icon active" onclick="showTab('all')">
+                <span class="tab-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"></rect><path d="M8 7h8M8 11h8M8 15h5"></path></svg>
+                </span>
+                <span>All Questions</span>
+            </button>
+            <button class="tab-btn tab-with-icon" onclick="showTab('wrong')">
+                <span class="tab-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9 9l6 6M15 9l-6 6"></path></svg>
+                </span>
+                <span>Wrong Answers (<span id="wrongTabCount">0</span>)</span>
+            </button>
+            <button class="tab-btn tab-with-icon" onclick="showTab('review')">
+                <span class="tab-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 011 1v17l-7-4-7 4V4a1 1 0 011-1z"></path><path d="M9 8h6M12 5v6"></path></svg>
+                </span>
+                <span>Review (<span id="reviewTabCount">0</span>)</span>
+            </button>
+            <button class="tab-btn tab-with-icon solution-toggle" id="solutionsToggle" type="button"
+                aria-pressed="false" onclick="toggleSolutions()">
+                <span class="tab-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M9 18h6M10 22h4"></path>
+                        <path d="M8.5 14.5A7 7 0 1115.5 14.5c-.9.7-1.5 1.5-1.5 2.5h-4c0-1-.6-1.8-1.5-2.5z"></path>
+                    </svg>
+                </span>
+                <span>Solutions: Off</span>
+            </button>
         </div>
+
+        <div class="solution-box" id="solutionBox" role="region" aria-label="Answer key" aria-hidden="true"></div>
 
         <div id="quiz-container">
             <div class="empty-state">
@@ -4443,6 +4606,7 @@
 
             solutionsVisible = false;
             updateSolutionsToggle();
+            updateSolutionBox();
             questions = parseMarkdown(raw);
             currentQuestionPage = 0;
             currentTab = 'all';
@@ -4883,7 +5047,7 @@
 
                     if (!isUserCorrect) {
                         feedbackContent = `
-        <div class="feedback-title">✗ Wrong Answer</div>
+        <div class="feedback-title status-title"><span class="status-icon" aria-hidden="true">✕</span><span>Wrong Answer</span></div>
         <div>Your Answer: <strong>(${selectedIdx !== undefined ? String.fromCharCode(97 + selectedIdx) : 'No answer given'})</strong></div>
         <div>Correct Answer: <strong>(${String.fromCharCode(97 + q.answer)}) ${preserveMathMarkup(q.options[q.answer])}</strong></div>
         ${q.explanation ? `<div class="explanation"><strong>Explanation / Solution:</strong><br>${cleanExplanation(q.explanation)}</div>` : ''}
@@ -4901,16 +5065,11 @@
           <div class="q-number">Question ${serial}</div>
           <div class="q-text">${preserveMathMarkup(q.text)}</div>
           <div class="options">${optionsHtml}</div>
-          ${solutionsVisible && q.explanation ? `
-          <div class="feedback show solution-explanation">
-            <div class="feedback-title">💡 Explanation / Solution</div>
-            <div class="explanation">${cleanExplanation(q.explanation)}</div>
-          </div>
-          ` : ''}
           <div class="${feedbackClass}" id="feedback-${index}">${feedbackContent}</div>
           ${q.source ? `<div class="source">Source: ${q.source}</div>` : ''}
           <button class="review-btn ${isReviewed ? 'marked' : ''}" onclick="toggleReview(${index})">
-            ${isReviewed ? '★ Marked for Review' : '☆ Mark for Review'}
+            <span class="review-icon" aria-hidden="true">${isReviewed ? '★' : '☆'}</span>
+            <span>${isReviewed ? 'Marked for Review' : 'Mark for Review'}</span>
           </button>
         `;
                 container.appendChild(card);
@@ -5121,8 +5280,9 @@
                         'feedback show wrong';
 
                     feedback.innerHTML = `
-                <div class="feedback-title">
-                    ✗ Wrong Answer
+                <div class="feedback-title status-title">
+                    <span class="status-icon" aria-hidden="true">✕</span>
+                    <span>Wrong Answer</span>
                 </div>
 
                 <div>
@@ -5168,6 +5328,7 @@
             document.getElementById('mdInput').value = '';
             solutionsVisible = false;
             updateSolutionsToggle();
+            updateSolutionBox();
             const quizContainer = document.getElementById('quiz-container');
             quizContainer.dataset.mathTypesetVersion = String(
                 (Number(quizContainer.dataset.mathTypesetVersion) || 0) + 1
@@ -5306,6 +5467,7 @@
             if (tab === 'wrong') btns[1]?.classList.add('active');
             if (tab === 'review') btns[2]?.classList.add('active');
 
+            updateSolutionBox();
             renderQuiz();
         }
 
@@ -5315,12 +5477,56 @@
 
             button.classList.toggle('solutions-on', solutionsVisible);
             button.setAttribute('aria-pressed', String(solutionsVisible));
-            button.textContent = solutionsVisible ? '💡 Solutions: On' : '💡 Solutions: Off';
+            button.innerHTML = `
+                <span class="tab-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M9 18h6M10 22h4"></path>
+                        <path d="M8.5 14.5A7 7 0 1115.5 14.5c-.9.7-1.5 1.5-1.5 2.5h-4c0-1-.6-1.8-1.5-2.5z"></path>
+                    </svg>
+                </span>
+                <span>Solutions: ${solutionsVisible ? 'On' : 'Off'}</span>
+            `;
+        }
+
+        function updateSolutionBox() {
+            const box = document.getElementById('solutionBox');
+            if (!box) return;
+
+            box.classList.toggle('show', solutionsVisible);
+            box.setAttribute('aria-hidden', String(!solutionsVisible));
+
+            if (!solutionsVisible) {
+                box.innerHTML = '';
+                return;
+            }
+
+            const visibleIndexes = getVisibleQuestionIndexes();
+            if (visibleIndexes.length === 0) {
+                box.innerHTML = '<div class="solution-box-title">Answer Key</div><div>No questions found.</div>';
+                return;
+            }
+
+            const items = visibleIndexes.map(index => {
+                const q = questions[index];
+                const answerLetter = String.fromCharCode(97 + q.answer);
+                return `
+                    <div class="solution-key-item">
+                        <span>Q${index + 1}</span>
+                        <strong>(${answerLetter})</strong>
+                    </div>
+                `;
+            }).join('');
+
+            box.innerHTML = `
+                <div class="solution-box-title">💡 Answer Key</div>
+                <div class="solution-grid">${items}</div>
+            `;
         }
 
         function toggleSolutions() {
             solutionsVisible = !solutionsVisible;
             updateSolutionsToggle();
+            updateSolutionBox();
             renderQuiz();
         }
 
